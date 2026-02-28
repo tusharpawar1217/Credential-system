@@ -67,8 +67,21 @@ export async function generateCertificatePDF(
     color: darkGreen,
   });
   
-  // Event badge BETWEEN title and subtitle - "NEXUX TANTRA 2K26"
-  const eventBadgeY = headerY - 50;
+  // Subtitle "OF APPRECIATION" - directly below title
+  const subtitle = 'OF APPRECIATION';
+  const subtitleSize = 24;
+  const subtitleWidth = timesRoman.widthOfTextAtSize(subtitle, subtitleSize);
+  const subtitleY = headerY - 40;
+  page.drawText(subtitle, {
+    x: width / 2 - subtitleWidth / 2,
+    y: subtitleY,
+    size: subtitleSize,
+    font: timesRoman,
+    color: tealGreen,
+  });
+  
+  // Event badge "NEXUX TANTRA 2K26" - below subtitle
+  const eventBadgeY = subtitleY - 50;
   const eventBadgeText = 'NEXUX TANTRA 2K26';
   const eventBadgeWidth = Math.min(eventBadgeText.length * 12 + 80, 400);
   const eventBadgeX = (width - eventBadgeWidth) / 2;
@@ -104,23 +117,11 @@ export async function generateCertificatePDF(
     color: rgb(1, 1, 1),
   });
   
-  // Subtitle "OF APPRECIATION" - below the badge
-  const subtitle = 'OF APPRECIATION';
-  const subtitleSize = 24;
-  const subtitleWidth = timesRoman.widthOfTextAtSize(subtitle, subtitleSize);
-  page.drawText(subtitle, {
-    x: width / 2 - subtitleWidth / 2,
-    y: eventBadgeY - 35,
-    size: subtitleSize,
-    font: timesRoman,
-    color: tealGreen,
-  });
-  
   // "THIS CERTIFICATE IS PROUDLY PRESENTED TO:"
   const presentedText = 'THIS CERTIFICATE IS PROUDLY PRESENTED TO:';
   const presentedSize = 13;
   const presentedWidth = helveticaBold.widthOfTextAtSize(presentedText, presentedSize);
-  const presentedY = eventBadgeY - 75;
+  const presentedY = eventBadgeY - 60;
   page.drawText(presentedText, {
     x: width / 2 - presentedWidth / 2,
     y: presentedY,
