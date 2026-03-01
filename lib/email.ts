@@ -20,7 +20,8 @@ export async function sendCertificateEmail(
 
   try {
     await resend.emails.send({
-      from: 'DOT SPPU <onboarding@resend.dev>', // Will use your domain once verified
+      from: 'DOT SPPU Credentials <onboarding@resend.dev>',
+      replyTo: 'dot.sppu.credential@gmail.com',
       to: recipientEmail,
       subject: `Your Certificate - ${eventName}`,
       html: `
