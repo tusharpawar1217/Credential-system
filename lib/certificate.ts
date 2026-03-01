@@ -165,11 +165,63 @@ export async function generateCertificatePDF(
   const descSize = 14;
   const lineHeight = 20;
   
-  // Line 1: Use eventName as the category
-  const line1 = `Who has secured the ${grade} prize in the ${eventName} category`;
-  const line1Width = timesRoman.widthOfTextAtSize(line1, descSize);
-  page.drawText(line1, {
-    x: width / 2 - line1Width / 2,
+  // Line 1: Use eventName as the category - with bold dynamic fields
+  const line1Part1 = 'Who has secured the ';
+  const line1Part2 = grade; // BOLD
+  const line1Part3 = ' prize in the ';
+  const line1Part4 = eventName; // BOLD
+  const line1Part5 = ' category';
+  
+  // Calculate positions for mixed fonts
+  let currentX = width / 2;
+  const part1Width = timesRoman.widthOfTextAtSize(line1Part1, descSize);
+  const part2Width = timesRomanBold.widthOfTextAtSize(line1Part2, descSize);
+  const part3Width = timesRoman.widthOfTextAtSize(line1Part3, descSize);
+  const part4Width = timesRomanBold.widthOfTextAtSize(line1Part4, descSize);
+  const part5Width = timesRoman.widthOfTextAtSize(line1Part5, descSize);
+  const totalWidth = part1Width + part2Width + part3Width + part4Width + part5Width;
+  
+  currentX = width / 2 - totalWidth / 2;
+  
+  // Draw line 1 with mixed fonts
+  page.drawText(line1Part1, {
+    x: currentX,
+    y: descY,
+    size: descSize,
+    font: timesRoman,
+    color: rgb(0.2, 0.2, 0.2),
+  });
+  currentX += part1Width;
+  
+  page.drawText(line1Part2, {
+    x: currentX,
+    y: descY,
+    size: descSize,
+    font: timesRomanBold,
+    color: rgb(0.1, 0.1, 0.1),
+  });
+  currentX += part2Width;
+  
+  page.drawText(line1Part3, {
+    x: currentX,
+    y: descY,
+    size: descSize,
+    font: timesRoman,
+    color: rgb(0.2, 0.2, 0.2),
+  });
+  currentX += part3Width;
+  
+  page.drawText(line1Part4, {
+    x: currentX,
+    y: descY,
+    size: descSize,
+    font: timesRomanBold,
+    color: rgb(0.1, 0.1, 0.1),
+  });
+  currentX += part4Width;
+  
+  page.drawText(line1Part5, {
+    x: currentX,
     y: descY,
     size: descSize,
     font: timesRoman,
@@ -318,7 +370,7 @@ export async function generateCertificatePDF(
     borderWidth: 0.5,
   });
   
-  const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL}/verify/${credentialId}`;
+  const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://credential-system.vercel.app'}/verify/${credentialId}`;
   const qrCodeDataUrl = await QRCode.toDataURL(verifyUrl, { 
     width: qrSize * 3,
     margin: 1,
