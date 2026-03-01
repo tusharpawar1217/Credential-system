@@ -19,7 +19,7 @@ export async function sendCertificateEmail(
   }
 
   try {
-    const result = await resend.emails.send({
+    await resend.emails.send({
       from: 'DOT SPPU Credentials <onboarding@resend.dev>',
       replyTo: 'dot.sppu.credential@gmail.com',
       to: recipientEmail,
@@ -84,13 +84,9 @@ export async function sendCertificateEmail(
       `,
     });
     
-    console.log(`✅ Email sent successfully to ${recipientEmail}`);
-    console.log(`📧 Email ID: ${result.data?.id}`);
-    return result;
+    console.log(`✅ Email sent to ${recipientEmail}`);
   } catch (error: any) {
-    console.error('❌ Email sending failed:', error);
-    console.error('Error details:', error.message);
-    console.error('Error response:', error.response?.data);
+    console.error('Email sending failed:', error);
     // Don't throw error - certificate is still generated
   }
 }
