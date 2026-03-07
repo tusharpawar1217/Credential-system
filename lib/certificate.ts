@@ -80,48 +80,90 @@ export async function generateCertificatePDF(
     color: tealGreen,
   });
   
-  // Event badge "NEXUX TANTRA 2K26" - below subtitle
-  const eventBadgeY = subtitleY - 50;
+  // Event badge "NEXUX TANTRA 2K26" - below subtitle with more spacing
+  const eventBadgeY = subtitleY - 65; // Increased spacing from 50 to 65
   const eventBadgeText = 'NEXUX TANTRA 2K26';
-  const eventBadgeWidth = Math.min(eventBadgeText.length * 12 + 80, 400);
-  const eventBadgeX = (width - eventBadgeWidth) / 2;
-  const eventBadgeHeight = 45;
+  const eventBadgeTextSize = 20;
   
-  // Badge background
+  // Calculate badge width based on text size with minimal padding
+  const textWidth = helveticaBold.widthOfTextAtSize(eventBadgeText, eventBadgeTextSize);
+  const eventBadgeWidth = textWidth + 60; // Reduced padding from 80 to 60
+  const eventBadgeX = (width - eventBadgeWidth) / 2;
+  const eventBadgeHeight = 40; // Reduced from 45 to 40
+  const cornerRadius = 20; // Adjusted corner radius
+  
+  // Draw rounded badge using multiple shapes
+  // Main body
   page.drawRectangle({
-    x: eventBadgeX,
+    x: eventBadgeX + cornerRadius,
     y: eventBadgeY,
-    width: eventBadgeWidth,
+    width: eventBadgeWidth - (cornerRadius * 2),
     height: eventBadgeHeight,
     color: rgb(0.35, 0.73, 0.68),
   });
   
-  // Badge border
+  // Left side
   page.drawRectangle({
     x: eventBadgeX,
-    y: eventBadgeY,
-    width: eventBadgeWidth,
-    height: eventBadgeHeight,
-    borderColor: rgb(0.25, 0.60, 0.55),
-    borderWidth: 2,
+    y: eventBadgeY + cornerRadius,
+    width: cornerRadius,
+    height: eventBadgeHeight - (cornerRadius * 2),
+    color: rgb(0.35, 0.73, 0.68),
+  });
+  
+  // Right side
+  page.drawRectangle({
+    x: eventBadgeX + eventBadgeWidth - cornerRadius,
+    y: eventBadgeY + cornerRadius,
+    width: cornerRadius,
+    height: eventBadgeHeight - (cornerRadius * 2),
+    color: rgb(0.35, 0.73, 0.68),
+  });
+  
+  // Corners (circles)
+  page.drawCircle({
+    x: eventBadgeX + cornerRadius,
+    y: eventBadgeY + cornerRadius,
+    size: cornerRadius,
+    color: rgb(0.35, 0.73, 0.68),
+  });
+  
+  page.drawCircle({
+    x: eventBadgeX + eventBadgeWidth - cornerRadius,
+    y: eventBadgeY + cornerRadius,
+    size: cornerRadius,
+    color: rgb(0.35, 0.73, 0.68),
+  });
+  
+  page.drawCircle({
+    x: eventBadgeX + cornerRadius,
+    y: eventBadgeY + eventBadgeHeight - cornerRadius,
+    size: cornerRadius,
+    color: rgb(0.35, 0.73, 0.68),
+  });
+  
+  page.drawCircle({
+    x: eventBadgeX + eventBadgeWidth - cornerRadius,
+    y: eventBadgeY + eventBadgeHeight - cornerRadius,
+    size: cornerRadius,
+    color: rgb(0.35, 0.73, 0.68),
   });
   
   // Event badge text
-  const eventBadgeTextSize = 20;
   const eventBadgeTextWidth = helveticaBold.widthOfTextAtSize(eventBadgeText, eventBadgeTextSize);
   page.drawText(eventBadgeText, {
     x: width / 2 - eventBadgeTextWidth / 2,
-    y: eventBadgeY + 13,
+    y: eventBadgeY + 10, // Adjusted for smaller badge height
     size: eventBadgeTextSize,
     font: helveticaBold,
     color: rgb(1, 1, 1),
   });
   
-  // "THIS CERTIFICATE IS PROUDLY PRESENTED TO:"
+  // "THIS CERTIFICATE IS PROUDLY PRESENTED TO:" - adjusted position
   const presentedText = 'THIS CERTIFICATE IS PROUDLY PRESENTED TO:';
   const presentedSize = 13;
   const presentedWidth = helveticaBold.widthOfTextAtSize(presentedText, presentedSize);
-  const presentedY = eventBadgeY - 60;
+  const presentedY = eventBadgeY - 55; // Adjusted spacing
   page.drawText(presentedText, {
     x: width / 2 - presentedWidth / 2,
     y: presentedY,
@@ -165,22 +207,94 @@ export async function generateCertificatePDF(
   const descSize = 14;
   const lineHeight = 20;
   
-  // Line 1: Use eventName as the category
-  const line1 = `Who has secured the ${grade} prize in the ${eventName} category`;
-  const line1Width = timesRoman.widthOfTextAtSize(line1, descSize);
-  page.drawText(line1, {
-    x: width / 2 - line1Width / 2,
+  // Line 1: Highlight grade and eventName (admin inputs)
+  const line1Part1 = `Who has secured the `;
+  const line1Part2 = ` prize in the `;
+  const line1Part3 = ` category`;
+  
+  // Calculate widths for positioning
+  const line1Part1Width = timesRoman.widthOfTextAtSize(line1Part1, descSize);
+  const gradeWidth = timesRomanBold.widthOfTextAtSize(grade, descSize);
+  const line1Part2Width = timesRoman.widthOfTextAtSize(line1Part2, descSize);
+  const eventNameWidth = timesRomanBold.widthOfTextAtSize(eventName, descSize);
+  const line1Part3Width = timesRoman.widthOfTextAtSize(line1Part3, descSize);
+  const line1TotalWidth = line1Part1Width + gradeWidth + line1Part2Width + eventNameWidth + line1Part3Width;
+  
+  const line1StartX = width / 2 - line1TotalWidth / 2;
+  
+  // Draw line 1 with highlighted admin inputs
+  page.drawText(line1Part1, {
+    x: line1StartX,
     y: descY,
     size: descSize,
     font: timesRoman,
     color: rgb(0.2, 0.2, 0.2),
   });
   
-  // Line 2: Fixed "NEXUX TANTRA 2K26 Tech Event"
-  const line2 = `at the 'NEXUX TANTRA 2K26 Tech Event', organized by the Department`;
-  const line2Width = timesRoman.widthOfTextAtSize(line2, descSize);
-  page.drawText(line2, {
-    x: width / 2 - line2Width / 2,
+  page.drawText(grade, {
+    x: line1StartX + line1Part1Width,
+    y: descY,
+    size: descSize,
+    font: timesRomanBold,
+    color: tealGreen, // Highlighted grade
+  });
+  
+  page.drawText(line1Part2, {
+    x: line1StartX + line1Part1Width + gradeWidth,
+    y: descY,
+    size: descSize,
+    font: timesRoman,
+    color: rgb(0.2, 0.2, 0.2),
+  });
+  
+  page.drawText(eventName, {
+    x: line1StartX + line1Part1Width + gradeWidth + line1Part2Width,
+    y: descY,
+    size: descSize,
+    font: timesRomanBold,
+    color: tealGreen, // Highlighted event name
+  });
+  
+  page.drawText(line1Part3, {
+    x: line1StartX + line1Part1Width + gradeWidth + line1Part2Width + eventNameWidth,
+    y: descY,
+    size: descSize,
+    font: timesRoman,
+    color: rgb(0.2, 0.2, 0.2),
+  });
+  
+  // Line 2: Highlight "NEXUX TANTRA 2K26 Tech Event"
+  const line2Part1 = `at the '`;
+  const line2Highlight = `NEXUX TANTRA 2K26 Tech Event`;
+  const line2Part2 = `', organized by the Department`;
+  
+  // Calculate widths for positioning
+  const line2Part1Width = timesRoman.widthOfTextAtSize(line2Part1, descSize);
+  const line2HighlightWidth = timesRomanBold.widthOfTextAtSize(line2Highlight, descSize);
+  const line2Part2Width = timesRoman.widthOfTextAtSize(line2Part2, descSize);
+  const line2TotalWidth = line2Part1Width + line2HighlightWidth + line2Part2Width;
+  
+  const line2StartX = width / 2 - line2TotalWidth / 2;
+  
+  // Draw line 2 with highlighted event name
+  page.drawText(line2Part1, {
+    x: line2StartX,
+    y: descY - lineHeight,
+    size: descSize,
+    font: timesRoman,
+    color: rgb(0.2, 0.2, 0.2),
+  });
+  
+  page.drawText(line2Highlight, {
+    x: line2StartX + line2Part1Width,
+    y: descY - lineHeight,
+    size: descSize,
+    font: timesRomanBold,
+    color: tealGreen, // Highlighted in teal color
+  });
+  
+  page.drawText(line2Part2, {
+    x: line2StartX + line2Part1Width + line2HighlightWidth,
     y: descY - lineHeight,
     size: descSize,
     font: timesRoman,
@@ -210,16 +324,16 @@ export async function generateCertificatePDF(
     color: rgb(0.4, 0.4, 0.4),
   });
   
-  // Signature section
-  const sigY = 140;
+  // Signature section - moved down to avoid overlap with date
+  const sigY = 110;
   const sigLineWidth = 220;
   
   // Add HOD signature image above the line
   try {
-    const signaturePath = path.join(process.cwd(), 'public', 'hod-signature.jpeg');
+    const signaturePath = path.join(process.cwd(), 'public', 'hod-signature.png');
     if (fs.existsSync(signaturePath)) {
       const signatureBytes = fs.readFileSync(signaturePath);
-      const signatureImage = await pdfDoc.embedJpg(signatureBytes);
+      const signatureImage = await pdfDoc.embedPng(signatureBytes);
       
       const signatureDims = signatureImage.scale(1);
       const maxSignatureHeight = 40;
@@ -227,7 +341,7 @@ export async function generateCertificatePDF(
       const scaledSignatureWidth = signatureDims.width * signatureScale;
       const scaledSignatureHeight = signatureDims.height * signatureScale;
       
-      // Position signature above the line, centered
+      // Position signature above the line, centered - blends with certificate background
       page.drawImage(signatureImage, {
         x: width / 2 - scaledSignatureWidth / 2,
         y: sigY + 5,
