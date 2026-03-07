@@ -64,8 +64,12 @@ export async function sendCertificateEmail(
             
             <div style="text-align: center; margin: 30px 0;">
               <a href="${certificateUrl}" 
-                 style="background: #4FB09E; color: white; padding: 15px 40px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold; font-size: 16px;">
+                 style="background: #4FB09E; color: white; padding: 15px 40px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold; font-size: 16px; margin-right: 10px;">
                 📄 Download Certificate
+              </a>
+              <a href="${process.env.NEXT_PUBLIC_APP_URL}/verify/${credentialId}" 
+                 style="background: #0A66C2; color: white; padding: 15px 40px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold; font-size: 16px;">
+                🔗 Share on LinkedIn
               </a>
             </div>
             
