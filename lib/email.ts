@@ -1,18 +1,21 @@
-const brevo = require('@getbrevo/brevo');
-
 // Initialize Brevo API client
 const getBrevoClient = () => {
   if (!process.env.BREVO_API_KEY) {
     return null;
   }
 
-  const apiInstance = new brevo.TransactionalEmailsApi();
-  apiInstance.setApiKey(
-    brevo.TransactionalEmailsApiApiKeys.apiKey,
-    process.env.BREVO_API_KEY
-  );
-  
-  return apiInstance;
+  try {
+    const brevo = require('@getbrevo/brevo');
+    const apiInstance = new brevo.TransactionalEmailsApi();
+    apiInstance.setApiKey(
+      brevo.TransactionalEmailsApiApiKeys.apiKey,
+      process.env.BREVO_API_KEY
+    );
+    return apiInstance;
+  } catch (error) {
+    console.error('Failed to initialize Brevo:', error);
+    return null;
+  }
 };
 
 export async function sendCertificateEmail(
@@ -41,6 +44,7 @@ export async function sendCertificateEmail(
     console.log('📤 Sending email via Brevo...');
     console.log(`📧 Recipient: ${recipientEmail}`);
     
+    const brevo = require('@getbrevo/brevo');
     const sendSmtpEmail = new brevo.SendSmtpEmail();
     
     sendSmtpEmail.sender = {
