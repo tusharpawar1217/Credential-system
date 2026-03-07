@@ -214,6 +214,31 @@ export async function generateCertificatePDF(
   const sigY = 140;
   const sigLineWidth = 220;
   
+  // Add HOD signature image above the line
+  try {
+    const signaturePath = path.join(process.cwd(), 'public', 'hod-signature.jpeg');
+    if (fs.existsSync(signaturePath)) {
+      const signatureBytes = fs.readFileSync(signaturePath);
+      const signatureImage = await pdfDoc.embedJpg(signatureBytes);
+      
+      const signatureDims = signatureImage.scale(1);
+      const maxSignatureHeight = 40;
+      const signatureScale = maxSignatureHeight / signatureDims.height;
+      const scaledSignatureWidth = signatureDims.width * signatureScale;
+      const scaledSignatureHeight = signatureDims.height * signatureScale;
+      
+      // Position signature above the line, centered
+      page.drawImage(signatureImage, {
+        x: width / 2 - scaledSignatureWidth / 2,
+        y: sigY + 5,
+        width: scaledSignatureWidth,
+        height: scaledSignatureHeight,
+      });
+    }
+  } catch (error) {
+    console.log('Signature image not found, skipping...');
+  }
+  
   page.drawLine({
     start: { x: width / 2 - sigLineWidth / 2, y: sigY },
     end: { x: width / 2 + sigLineWidth / 2, y: sigY },
