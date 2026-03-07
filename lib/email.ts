@@ -1,38 +1,6 @@
-import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 
-// Create SMTP transporter
-const createTransporter = () => {
-  // Check if SMTP credentials are configured
-  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    console.log('⚠️  SMTP not configured - emails will be skipped');
-    console.log('Missing variables:', {
-      SMTP_HOST: !!process.env.SMTP_HOST,
-      SMTP_USER: !!process.env.SMTP_USER,
-      SMTP_PASS: !!process.env.SMTP_PASS,
-    });
-    return null;
-  }
-
-  console.log('📧 Creating SMTP transporter...');
-  console.log('SMTP Config:', {
-    host: process.env.SMTP_HOST,
-    port: process.env.SMTP_PORT,
-    user: process.env.SMTP_USER,
-    secure: process.env.SMTP_SECURE === 'true',
-  });
-
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: parseInt(process.env.SMTP_PORT || '587'),
-    secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
-    debug: true, // Enable debug output
-    logger: true, // Log to console
-  });
-};
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 export async function sendCertificateEmail(
   recipientEmail: string,
@@ -41,33 +9,22 @@ export async function sendCertificateEmail(
   certificateUrl: string,
   credentialId: string
 ) {
-  console.log('📬 Attempting to send email to:', recipientEmail);
-  
-  const transporter = createTransporter();
-
-  // Skip email if SMTP not configured
-  if (!transporter) {
-    console.log('⚠️  Email skipped - Configure SMTP settings in .env');
+  // Skip email if Resend API key not configured
+  if (!resend || !process.env.RESEND_API_KEY) {
+    console.log('⚠️  Email skipped - Configure RESEND_API_KEY in environment variables');
     console.log(`📧 Would send to: ${recipientEmail}`);
     console.log(`🔗 Certificate URL: ${certificateUrl}`);
     console.log(`🔑 Credential ID: ${credentialId}`);
-    console.log('\n📝 To fix this:');
-    console.log('1. Enable 2FA on Gmail: https://myaccount.google.com/security');
-    console.log('2. Generate App Password: https://myaccount.google.com/apppasswords');
-    console.log('3. Add to .env file:');
-    console.log('   SMTP_HOST=smtp.gmail.com');
-    console.log('   SMTP_PORT=587');
-    console.log('   SMTP_SECURE=false');
-    console.log('   SMTP_USER=dot.sppu.credential@gmail.com');
-    console.log('   SMTP_PASS=your-16-char-app-password\n');
     return;
   }
 
   try {
-    console.log('📤 Sending email...');
+    console.log('📤 Sending email via Resend...');
+    console.log(`📧 Recipient: ${recipientEmail}`);
     
-    const info = await transporter.sendMail({
-      from: `"DOT SPPU Credentials" <${process.env.SMTP_USER}>`,
+    const { data, error } = await resend.emails.send({
+      from: 'DOT SPPU Credentials <onboarding@resend.dev>',
+      replyTo: 'dot.sppu.credential@gmail.com',
       to: recipientEmail,
       subject: `Your Certificate - ${eventName}`,
       html: `
@@ -129,23 +86,17 @@ export async function sendCertificateEmail(
         </html>
       `,
     });
-    
-    console.log('✅ Email sent successfully!');
-    console.log(`📧 Recipient: ${recipientEmail}`);
-    console.log(`📬 Message ID: ${info.messageId}`);
-    console.log(`📊 Response: ${info.response}`);
-  } catch (error: any) {
-    console.error('❌ Email sending failed!');
-    console.error('Error:', error.message);
-    console.error('Error code:', error.code);
-    
-    if (error.message.includes('Invalid login')) {
-      console.error('\n🔧 Fix: Use Gmail App Password (not regular password)');
-      console.error('1. Enable 2FA: https://myaccount.google.com/security');
-      console.error('2. Generate App Password: https://myaccount.google.com/apppasswords');
-      console.error('3. Update SMTP_PASS in .env with the 16-character password\n');
+
+    if (error) {
+      console.error('❌ Resend API error:', error);
+      return;
     }
     
+    console.log('✅ Email sent successfully via Resend!');
+    console.log(`📧 Recipient: ${recipientEmail}`);
+    console.log(`📬 Email ID: ${data?.id}`);
+  } catch (error: any) {
+    console.error('❌ Email sending failed:', error.message);
     // Don't throw error - certificate is still generated
   }
 }
