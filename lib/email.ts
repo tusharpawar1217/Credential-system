@@ -1,6 +1,23 @@
-import { Resend } from 'resend';
+import nodemailer from 'nodemailer';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Create SMTP transporter
+const createTransporter = () => {
+  // Check if SMTP credentials are configured
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.log('⚠️  SMTP not configured - emails will be skipped');
+    return null;
+  }
+
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: parseInt(process.env.SMTP_PORT || '587'),
+    secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+};
 
 export async function sendCertificateEmail(
   recipientEmail: string,
@@ -9,9 +26,11 @@ export async function sendCertificateEmail(
   certificateUrl: string,
   credentialId: string
 ) {
-  // Skip email if Resend API key not configured
-  if (!process.env.RESEND_API_KEY) {
-    console.log('⚠️  Email skipped - Configure RESEND_API_KEY in .env');
+  const transporter = createTransporter();
+
+  // Skip email if SMTP not configured
+  if (!transporter) {
+    console.log('⚠️  Email skipped - Configure SMTP settings in .env');
     console.log(`📧 Would send to: ${recipientEmail}`);
     console.log(`🔗 Certificate URL: ${certificateUrl}`);
     console.log(`🔑 Credential ID: ${credentialId}`);
@@ -19,9 +38,8 @@ export async function sendCertificateEmail(
   }
 
   try {
-    await resend.emails.send({
-      from: 'DOT SPPU Credentials <onboarding@resend.dev>',
-      replyTo: 'dot.sppu.credential@gmail.com',
+    const info = await transporter.sendMail({
+      from: `"DOT SPPU Credentials" <${process.env.SMTP_USER}>`,
       to: recipientEmail,
       subject: `Your Certificate - ${eventName}`,
       html: `
@@ -85,8 +103,9 @@ export async function sendCertificateEmail(
     });
     
     console.log(`✅ Email sent to ${recipientEmail}`);
+    console.log(`📧 Message ID: ${info.messageId}`);
   } catch (error: any) {
-    console.error('Email sending failed:', error);
+    console.error('❌ Email sending failed:', error.message);
     // Don't throw error - certificate is still generated
   }
 }
