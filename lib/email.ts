@@ -89,6 +89,19 @@ export async function sendCertificateEmail(
 
     if (error) {
       console.error('❌ Resend API error:', error);
+      
+      // Check if it's a domain verification error
+      if (error.message && error.message.includes('verify a domain')) {
+        console.log('\n⚠️  RESEND LIMITATION:');
+        console.log('Free tier can only send to: tanujpawar179@gmail.com');
+        console.log('\n📝 Solutions:');
+        console.log('1. Test with tanujpawar179@gmail.com');
+        console.log('2. Verify a domain at: https://resend.com/domains');
+        console.log('3. Upgrade to Resend Pro ($20/month)');
+        console.log('\n✅ Certificate was still generated and saved!');
+        console.log(`🔗 Download: ${certificateUrl}`);
+        console.log(`🔑 Credential: ${credentialId}\n`);
+      }
       return;
     }
     
@@ -97,6 +110,7 @@ export async function sendCertificateEmail(
     console.log(`📬 Email ID: ${data?.id}`);
   } catch (error: any) {
     console.error('❌ Email sending failed:', error.message);
+    console.log('✅ Certificate was still generated and saved!');
     // Don't throw error - certificate is still generated
   }
 }
