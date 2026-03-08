@@ -152,7 +152,10 @@ export default function Dashboard() {
                   required
                 />
                 <p className="text-sm text-gray-500 mt-2">
-                  Format: Name, Email, Grade
+                  CSV Format: Name, Email, Grade (or Grade/Role)
+                </p>
+                <p className="text-xs text-gray-400 mt-1">
+                  Example: John Doe, john@example.com, Winner
                 </p>
               </div>
 

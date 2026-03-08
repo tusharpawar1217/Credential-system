@@ -20,6 +20,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
+    console.log('📦 Bulk upload started...');
+    
     const form = formidable({});
     const [fields, files] = await form.parse(req);
 
@@ -27,56 +29,82 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const file = files.file?.[0];
 
     if (!eventName || !file) {
+      console.error('❌ Missing required fields');
       return res.status(400).json({ error: 'Missing required fields' });
     }
+
+    console.log(`📄 Processing CSV file: ${file.originalFilename}`);
+    console.log(`🎯 Event: ${eventName}`);
 
     const csvContent = fs.readFileSync(file.filepath, 'utf-8');
     const parsed = Papa.parse(csvContent, { header: true, skipEmptyLines: true });
 
+    console.log(`📊 Found ${parsed.data.length} rows in CSV`);
+
     const client = await clientPromise;
     const db = client.db('dot-certificates');
     const certificates = [];
+    let processedCount = 0;
 
     for (const row of parsed.data as any[]) {
-      const { Name, Email, Grade } = row;
+      const { Name, Email, Grade, 'Grade/Role': GradeRole } = row;
       
-      if (!Name || !Email || !Grade) continue;
+      // Support both "Grade" and "Grade/Role" column names
+      const grade = Grade || GradeRole;
+      
+      if (!Name || !Email || !grade) {
+        console.log(`⚠️  Skipping invalid row: ${JSON.stringify(row)}`);
+        continue;
+      }
+
+      processedCount++;
+      console.log(`\n🔄 Processing ${processedCount}/${parsed.data.length}: ${Name}`);
 
       const credentialId = generateCredentialId();
       const issueDate = formatDate(new Date());
 
+      console.log(`📝 Generating PDF for ${Name}...`);
       const pdfBuffer = await generateCertificatePDF(
         Name,
         eventName,
-        Grade,
+        grade,
         credentialId,
         issueDate
       );
 
+      console.log(`☁️  Uploading to storage...`);
       const storageUrl = await uploadToStorage(
         pdfBuffer,
         `${credentialId}_${Name.replace(/\s+/g, '_')}.pdf`
       );
 
+      console.log(`📧 Sending email to ${Email}...`);
       await sendCertificateEmail(Email, Name, eventName, storageUrl, credentialId);
 
       certificates.push({
         name: Name,
         email: Email,
-        grade: Grade,
+        grade: grade,
         eventName,
         credentialId,
         certificateUrl: storageUrl,
         issueDate,
         createdAt: new Date(),
       });
+
+      console.log(`✅ Completed ${Name}`);
     }
 
-    await db.collection('certificates').insertMany(certificates);
+    if (certificates.length > 0) {
+      console.log(`\n💾 Saving ${certificates.length} certificates to database...`);
+      await db.collection('certificates').insertMany(certificates);
+      console.log(`✅ All certificates saved!`);
+    }
 
+    console.log(`\n🎉 Bulk upload complete! Processed ${certificates.length} certificates`);
     res.status(200).json({ success: true, count: certificates.length });
   } catch (error: any) {
-    console.error('Bulk upload error:', error);
+    console.error('❌ Bulk upload error:', error);
     res.status(500).json({ error: error.message || 'Internal server error' });
   }
 }
