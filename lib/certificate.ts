@@ -302,7 +302,7 @@ export async function generateCertificatePDF(
   });
   
   // Line 3
-  const line3 = 'of Technology, Savitribai Phule Pune University, Pune."';
+  const line3 = 'of Technology, Savitribai Phule Pune University, Pune.';
   const line3Width = timesRoman.widthOfTextAtSize(line3, descSize);
   page.drawText(line3, {
     x: width / 2 - line3Width / 2,
