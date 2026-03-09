@@ -46,7 +46,7 @@ export default function Verify({ certificate }: VerifyProps) {
     <div className="min-h-screen bg-gray-100 py-8">
       <div className="max-w-5xl mx-auto px-4">
         {/* Certificate Preview Section */}
-        <div className="bg-white rounded-lg shadow-lg overflow-hidden mb-6">
+        <div className="bg-white rounded-lg shadow-lg overflow-hidden">
           <div className="bg-gradient-to-r from-[#17594A] to-[#4FB09E] p-6 text-white">
             <div className="flex items-center justify-center gap-3">
               <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -108,223 +108,130 @@ export default function Verify({ certificate }: VerifyProps) {
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={() => setShowVerificationModal(false)}>
             <div className="bg-white rounded-lg shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
               {/* Modal Header */}
-              <div className="p-6 border-b flex items-center justify-between">
-                <h2 className="text-3xl font-serif text-gray-800">Verification</h2>
-                <button
-                  onClick={() => setShowVerificationModal(false)}
-                  className="text-gray-400 hover:text-gray-600 transition"
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+              <div className="bg-green-50 p-6 border-b">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-green-100 p-2 rounded-full">
+                      <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-green-800">Certificate Verified</h2>
+                      <p className="text-sm text-green-600">This certificate is authentic and valid</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowVerificationModal(false)}
+                    className="text-gray-400 hover:text-gray-600 transition"
+                  >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
               </div>
 
               {/* Modal Content */}
-              <div className="p-6 space-y-6">
-                {/* Issued On */}
-                <div className="flex items-start gap-4">
-                  <svg className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <div className="flex-1">
-                    <p className="text-lg text-gray-700">Issued on {certificate.issueDate}</p>
+              <div className="p-6">
+                <div className="space-y-4">
+                  {/* Issued To */}
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <svg className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                      <div className="flex-1">
+                        <p className="text-xs text-gray-500 font-medium mb-1">Issued To</p>
+                        <p className="text-base font-semibold text-gray-900">{certificate.name}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Event */}
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <svg className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                      <div className="flex-1">
+                        <p className="text-xs text-gray-500 font-medium mb-1">Event</p>
+                        <p className="text-base font-semibold text-gray-900">{certificate.eventName}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Issued By */}
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <svg className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                      </svg>
+                      <div className="flex-1">
+                        <p className="text-xs text-gray-500 font-medium mb-1">Issued By</p>
+                        <p className="text-base font-semibold text-gray-900">Department of Technology</p>
+                        <p className="text-sm text-gray-600">Savitribai Phule Pune University</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Achievement */}
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <svg className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                      </svg>
+                      <div className="flex-1">
+                        <p className="text-xs text-gray-500 font-medium mb-1">Achievement</p>
+                        <p className="text-base font-semibold text-gray-900">{certificate.grade}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Issue Date */}
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <svg className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      <div className="flex-1">
+                        <p className="text-xs text-gray-500 font-medium mb-1">Issue Date</p>
+                        <p className="text-base font-semibold text-gray-900">{certificate.issueDate}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Credential ID */}
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <svg className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                      </svg>
+                      <div className="flex-1">
+                        <p className="text-xs text-gray-500 font-medium mb-1">Credential ID</p>
+                        <p className="text-base font-mono font-semibold text-gray-900">{certificate.credentialId}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Last Verified */}
+                  <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <div className="flex items-start gap-3">
+                      <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <div className="flex-1">
+                        <p className="text-xs text-blue-600 font-medium mb-1">Last Verified</p>
+                        <p className="text-base font-semibold text-blue-900">{new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+                        <p className="text-xs text-blue-600 mt-1">Just now</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
-
-                <div className="border-t border-gray-200"></div>
-
-                {/* Issued By */}
-                <div className="flex items-start gap-4">
-                  <svg className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <div className="flex-1">
-                    <p className="text-lg text-gray-700">Issued by Department of Technology, SPPU</p>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200"></div>
-
-                {/* Issued To */}
-                <div className="flex items-start gap-4">
-                  <svg className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <div className="flex-1">
-                    <p className="text-lg text-gray-700">Issued to {certificate.name}</p>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200"></div>
-
-                {/* Event */}
-                <div className="flex items-start gap-4">
-                  <svg className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <div className="flex-1">
-                    <p className="text-lg text-gray-700">For {certificate.eventName} - {certificate.grade}</p>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200"></div>
-
-                {/* Credential ID */}
-                <div className="flex items-start gap-4">
-                  <svg className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <div className="flex-1">
-                    <p className="text-lg text-gray-700">Credential ID: {certificate.credentialId}</p>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200"></div>
-
-                {/* Last Verified */}
-                <div className="flex items-start gap-4">
-                  <svg className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <div className="flex-1">
-                    <p className="text-lg text-gray-700">Last verified {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Modal Footer */}
-              <div className="p-6 bg-gray-50 border-t">
-                <button
-                  onClick={() => setShowVerificationModal(false)}
-                  className="w-full bg-gray-800 text-white py-3 rounded-lg hover:bg-gray-900 transition font-medium"
-                >
-                  Close
-                </button>
               </div>
             </div>
           </div>
         )}
-
-        {/* Verification Details Section */}
-        <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-          <div className="bg-green-50 border-b border-green-200 p-6">
-            <div className="flex items-center gap-3 justify-center">
-              <div className="bg-green-100 p-2 rounded-full">
-                <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold text-green-800">Certificate Verified</h2>
-                <p className="text-green-600">This certificate is authentic and valid</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-6">
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Left Column */}
-              <div className="space-y-4">
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <svg className="w-5 h-5 text-[#4FB09E] mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-500 font-medium">Issued To</p>
-                      <p className="text-lg font-semibold text-gray-900">{certificate.name}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <svg className="w-5 h-5 text-[#4FB09E] mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-500 font-medium">Issued By</p>
-                      <p className="text-lg font-semibold text-gray-900">Department of Technology</p>
-                      <p className="text-sm text-gray-600">Savitribai Phule Pune University</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <svg className="w-5 h-5 text-[#4FB09E] mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-500 font-medium">Issue Date</p>
-                      <p className="text-lg font-semibold text-gray-900">{certificate.issueDate}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column */}
-              <div className="space-y-4">
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <svg className="w-5 h-5 text-[#4FB09E] mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-500 font-medium">Event</p>
-                      <p className="text-lg font-semibold text-gray-900">{certificate.eventName}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <svg className="w-5 h-5 text-[#4FB09E] mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                    </svg>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-500 font-medium">Achievement</p>
-                      <p className="text-lg font-semibold text-gray-900">{certificate.grade}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <svg className="w-5 h-5 text-[#4FB09E] mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                    </svg>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-500 font-medium">Credential ID</p>
-                      <p className="text-lg font-mono font-semibold text-gray-900">{certificate.credentialId}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                  <div className="flex items-start gap-3">
-                    <svg className="w-5 h-5 text-blue-600 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <div className="flex-1">
-                      <p className="text-sm text-blue-600 font-medium">Last Verified</p>
-                      <p className="text-lg font-semibold text-blue-900">{new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-                      <p className="text-xs text-blue-600 mt-1">Just now</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer */}
-          <div className="bg-gray-50 border-t p-4 text-center">
-            <p className="text-sm text-gray-600">
-              This certificate can be verified anytime using the credential ID or QR code
-            </p>
-          </div>
-        </div>
       </div>
     </div>
   );
