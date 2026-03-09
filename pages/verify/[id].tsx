@@ -1,5 +1,6 @@
 import { GetServerSideProps } from 'next';
 import clientPromise from '@/lib/mongodb';
+import { getCustomCertificateUrl } from '@/lib/storage';
 
 interface VerifyProps {
   certificate: {
@@ -122,6 +123,11 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       { credentialId: id },
       { projection: { _id: 0, email: 0 } }
     );
+
+    if (certificate) {
+      // Replace Supabase URL with custom URL
+      certificate.certificateUrl = getCustomCertificateUrl(certificate.credentialId);
+    }
 
     return {
       props: {

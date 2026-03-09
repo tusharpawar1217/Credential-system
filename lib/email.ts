@@ -1,3 +1,5 @@
+import { getCustomCertificateUrl } from './storage';
+
 export async function sendCertificateEmail(
   recipientEmail: string,
   recipientName: string,
@@ -21,6 +23,9 @@ export async function sendCertificateEmail(
   try {
     console.log('📤 Sending email via Brevo API...');
     console.log(`📧 Recipient: ${recipientEmail}`);
+    
+    // Use custom URL instead of Supabase URL
+    const customDownloadUrl = getCustomCertificateUrl(credentialId);
     
     const emailData = {
       sender: {
@@ -63,7 +68,7 @@ export async function sendCertificateEmail(
             </div>
             
             <div style="text-align: center; margin: 30px 0;">
-              <a href="${certificateUrl}" 
+              <a href="${customDownloadUrl}" 
                  style="background: #4FB09E; color: white; padding: 15px 40px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold; font-size: 16px; margin-right: 10px;">
                 📄 Download Certificate
               </a>

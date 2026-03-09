@@ -33,3 +33,8 @@ export async function uploadToStorage(
 
   return urlData.publicUrl;
 }
+
+// Helper function to convert Supabase URL to custom URL
+export function getCustomCertificateUrl(credentialId: string): string {
+  return `${process.env.NEXT_PUBLIC_APP_URL}/api/certificates/download/${credentialId}`;
+}

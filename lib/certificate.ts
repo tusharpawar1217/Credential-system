@@ -264,7 +264,7 @@ export async function generateCertificatePDF(
   });
   
   // Line 2: Highlight "NEXUX TANTRA 2K26 Tech Event"
-  const line2Part1 = `at the '`;
+  const line2Part1 = `at the `;
   const line2Highlight = `NEXUX TANTRA 2K26 Tech Event`;
   const line2Part2 = `', organized by the Department`;
   
