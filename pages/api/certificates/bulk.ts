@@ -26,15 +26,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const [fields, files] = await form.parse(req);
 
     const eventName = fields.eventName?.[0];
+    const certificateType = fields.certificateType?.[0];
+    const category = fields.category?.[0];
     const file = files.file?.[0];
 
-    if (!eventName || !file) {
+    if (!eventName || !certificateType || !category || !file) {
       console.error('❌ Missing required fields');
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
     console.log(`📄 Processing CSV file: ${file.originalFilename}`);
     console.log(`🎯 Event: ${eventName}`);
+    console.log(`📜 Certificate Type: ${certificateType}`);
+    console.log(`🏷️  Category: ${category}`);
 
     const csvContent = fs.readFileSync(file.filepath, 'utf-8');
     const parsed = Papa.parse(csvContent, { header: true, skipEmptyLines: true });
@@ -69,7 +73,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         eventName,
         grade,
         credentialId,
-        issueDate
+        issueDate,
+        certificateType as 'APPRECIATION' | 'PARTICIPATION',
+        category as 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING'
       );
 
       console.log(`☁️  Uploading to storage...`);
@@ -86,6 +92,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         email: Email,
         grade: grade,
         eventName,
+        certificateType,
+        category,
         credentialId,
         certificateUrl: storageUrl,
         issueDate,

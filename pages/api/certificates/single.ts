@@ -11,9 +11,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const { name, email, grade, eventName } = req.body;
+    const { name, email, grade, eventName, certificateType, category } = req.body;
 
-    if (!name || !email || !grade || !eventName) {
+    if (!name || !email || !grade || !eventName || !certificateType || !category) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
@@ -25,7 +25,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       eventName,
       grade,
       credentialId,
-      issueDate
+      issueDate,
+      certificateType,
+      category
     );
 
     const storageUrl = await uploadToStorage(
@@ -43,6 +45,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       email,
       grade,
       eventName,
+      certificateType,
+      category,
       credentialId,
       certificateUrl: storageUrl,
       issueDate,

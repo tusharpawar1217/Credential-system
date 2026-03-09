@@ -8,7 +8,9 @@ export async function generateCertificatePDF(
   eventName: string,
   grade: string,
   credentialId: string,
-  issueDate: string
+  issueDate: string,
+  certificateType: 'APPRECIATION' | 'PARTICIPATION' = 'APPRECIATION',
+  category: 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING' = 'TECHNICAL'
 ): Promise<Buffer> {
   const pdfDoc = await PDFDocument.create();
   const page = pdfDoc.addPage([842, 595]); // A4 landscape
@@ -67,8 +69,8 @@ export async function generateCertificatePDF(
     color: darkGreen,
   });
   
-  // Subtitle "OF APPRECIATION" - directly below title
-  const subtitle = 'OF APPRECIATION';
+  // Subtitle "OF APPRECIATION" or "OF PARTICIPATION" - directly below title
+  const subtitle = `OF ${certificateType}`;
   const subtitleSize = 24;
   const subtitleWidth = timesRoman.widthOfTextAtSize(subtitle, subtitleSize);
   const subtitleY = headerY - 40;
@@ -80,9 +82,16 @@ export async function generateCertificatePDF(
     color: tealGreen,
   });
   
-  // Event badge "NEXUX TANTRA 2K26" - below subtitle with more spacing
+  // Event badge - below subtitle with more spacing
   const eventBadgeY = subtitleY - 65; // Increased spacing from 50 to 65
-  const eventBadgeText = 'NEXUX TANTRA 2K26';
+  // Dynamic badge text based on category
+  const categoryBadgeMap = {
+    'TECHNICAL': 'NEXUX TANTRA 2K26',
+    'CULTURAL': 'CULTURAL TANTRA 2K26',
+    'SPORTS': 'SPORTS TANTRA 2K26',
+    'MARKETING': 'MARKETING TANTRA 2K26'
+  };
+  const eventBadgeText = categoryBadgeMap[category];
   const eventBadgeTextSize = 20;
   
   // Calculate badge width based on text size with minimal padding
@@ -263,9 +272,15 @@ export async function generateCertificatePDF(
     color: rgb(0.2, 0.2, 0.2),
   });
   
-  // Line 2: Highlight "NEXUX TANTRA 2K26 Tech Event"
+  // Line 2: Highlight event with category-specific text
+  const categoryEventMap = {
+    'TECHNICAL': 'NEXUX TANTRA 2K26 Tech Event',
+    'CULTURAL': 'CULTURAL TANTRA 2K26 Event',
+    'SPORTS': 'SPORTS TANTRA 2K26 Event',
+    'MARKETING': 'MARKETING TANTRA 2K26 Event'
+  };
   const line2Part1 = `at the `;
-  const line2Highlight = `NEXUX TANTRA 2K26 Tech Event`;
+  const line2Highlight = categoryEventMap[category];
   const line2Part2 = `', organized by the Department`;
   
   // Calculate widths for positioning

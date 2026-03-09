@@ -6,6 +6,8 @@ import Image from 'next/image';
 export default function Dashboard() {
   const [file, setFile] = useState<File | null>(null);
   const [eventName, setEventName] = useState('');
+  const [certificateType, setCertificateType] = useState<'APPRECIATION' | 'PARTICIPATION'>('APPRECIATION');
+  const [category, setCategory] = useState<'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING'>('TECHNICAL');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [lastCredential, setLastCredential] = useState<{id: string, url: string} | null>(null);
@@ -28,6 +30,8 @@ export default function Dashboard() {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('eventName', eventName);
+    formData.append('certificateType', certificateType);
+    formData.append('category', category);
 
     try {
       const res = await fetch('/api/certificates/bulk', {
@@ -59,7 +63,12 @@ export default function Dashboard() {
       const res = await fetch('/api/certificates/single', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...singleEntry, eventName }),
+        body: JSON.stringify({ 
+          ...singleEntry, 
+          eventName,
+          certificateType,
+          category
+        }),
       });
 
       const data = await res.json();
@@ -233,6 +242,36 @@ export default function Dashboard() {
               </div>
 
               <form onSubmit={handleSingleSubmit} className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Certificate Type</label>
+                    <select
+                      value={certificateType}
+                      onChange={(e) => setCertificateType(e.target.value as 'APPRECIATION' | 'PARTICIPATION')}
+                      className="input-field"
+                      required
+                    >
+                      <option value="APPRECIATION">Certificate of Appreciation</option>
+                      <option value="PARTICIPATION">Certificate of Participation</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Event Category</label>
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value as 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING')}
+                      className="input-field"
+                      required
+                    >
+                      <option value="TECHNICAL">Technical</option>
+                      <option value="CULTURAL">Cultural</option>
+                      <option value="SPORTS">Sports</option>
+                      <option value="MARKETING">Marketing</option>
+                    </select>
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-gray-700 font-semibold mb-2">Event Name</label>
                   <input
@@ -240,7 +279,7 @@ export default function Dashboard() {
                     value={eventName}
                     onChange={(e) => setEventName(e.target.value)}
                     className="input-field"
-                    placeholder="e.g., NEXUX TANTRA 2K26 - Web Development"
+                    placeholder="e.g., Web Development Competition"
                     required
                   />
                 </div>
@@ -318,6 +357,36 @@ export default function Dashboard() {
               </div>
 
               <form onSubmit={handleBulkUpload} className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Certificate Type</label>
+                    <select
+                      value={certificateType}
+                      onChange={(e) => setCertificateType(e.target.value as 'APPRECIATION' | 'PARTICIPATION')}
+                      className="input-field"
+                      required
+                    >
+                      <option value="APPRECIATION">Certificate of Appreciation</option>
+                      <option value="PARTICIPATION">Certificate of Participation</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Event Category</label>
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value as 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING')}
+                      className="input-field"
+                      required
+                    >
+                      <option value="TECHNICAL">Technical</option>
+                      <option value="CULTURAL">Cultural</option>
+                      <option value="SPORTS">Sports</option>
+                      <option value="MARKETING">Marketing</option>
+                    </select>
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-gray-700 font-semibold mb-2">Event Name</label>
                   <input
@@ -325,7 +394,7 @@ export default function Dashboard() {
                     value={eventName}
                     onChange={(e) => setEventName(e.target.value)}
                     className="input-field"
-                    placeholder="e.g., NEXUX TANTRA 2K26 - Web Development"
+                    placeholder="e.g., Web Development Competition"
                     required
                   />
                 </div>
