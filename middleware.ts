@@ -6,7 +6,12 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Public routes
-  if (pathname === '/login' || pathname.startsWith('/verify/') || pathname === '/') {
+  if (
+    pathname === '/login' || 
+    pathname.startsWith('/verify/') || 
+    pathname === '/' ||
+    pathname.startsWith('/api/certificates/download/')
+  ) {
     return NextResponse.next();
   }
 
