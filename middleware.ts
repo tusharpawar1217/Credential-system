@@ -10,8 +10,7 @@ export function middleware(request: NextRequest) {
     pathname === '/login' || 
     pathname.startsWith('/verify/') || 
     pathname === '/' ||
-    pathname.startsWith('/api/certificates/download/') ||
-    pathname === '/api/statistics'
+    pathname.startsWith('/api/certificates/download/')
   ) {
     return NextResponse.next();
   }

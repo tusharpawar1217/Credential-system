@@ -24,7 +24,13 @@ export default function CertificatesList() {
 
   useEffect(() => {
     fetchCertificates();
-  }, []);
+    
+    // Check for event query parameter
+    const eventParam = router.query.event as string;
+    if (eventParam) {
+      setFilterEvent(eventParam);
+    }
+  }, [router.query]);
 
   const fetchCertificates = async () => {
     try {
@@ -92,6 +98,9 @@ export default function CertificatesList() {
             </Link>
             <Link href="/certificates" className="text-blue-600 hover:text-blue-800 font-semibold">
               All Certificates
+            </Link>
+            <Link href="/statistics" className="text-blue-600 hover:text-blue-800">
+              Statistics
             </Link>
           </div>
           <button
