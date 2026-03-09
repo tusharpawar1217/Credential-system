@@ -22,7 +22,8 @@ export default function Verify({ certificate }: VerifyProps) {
     
     const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL}/verify/${certificate.credentialId}`;
     const certificationName = `${certificate.grade} - ${certificate.eventName}`;
-    const organizationName = 'Department of Technology, Savitribai Phule Pune University';
+    // Use just the university name as it's more likely to be in LinkedIn's database
+    const organizationName = 'Savitribai Phule Pune University';
     const issueDate = certificate.issueDate;
     
     // LinkedIn Add to Profile URL
