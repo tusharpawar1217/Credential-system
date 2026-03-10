@@ -22,10 +22,41 @@ export async function generateCertificatePDF(
   
   const { width, height } = page.getSize();
   
-  // Professional color palette
-  const darkGreen = rgb(0.09, 0.35, 0.29); // #17594A
-  const tealGreen = rgb(0.31, 0.69, 0.62); // #4FB09E
-  const gold = rgb(0.85, 0.65, 0.13); // #D9A621
+  // Category-specific color palettes
+  const colorPalettes = {
+    'TECHNICAL': {
+      darkColor: rgb(0.09, 0.35, 0.29),      // Dark Green #17594A (keep original)
+      accentColor: rgb(0.31, 0.69, 0.62),    // Teal Green #4FB09E
+      badgeColor: rgb(0.35, 0.73, 0.68),     // Teal for badge
+      goldColor: rgb(0.85, 0.65, 0.13),      // Gold #D9A621
+    },
+    'CULTURAL': {
+      darkColor: rgb(0.40, 0.15, 0.15),      // Dark Maroon/Brown #662626
+      accentColor: rgb(0.72, 0.52, 0.04),    // Dark Gold #B8850A
+      badgeColor: rgb(0.85, 0.65, 0.20),     // Light Gold badge
+      goldColor: rgb(0.90, 0.70, 0.10),      // Bright Gold #E6B319
+    },
+    'SPORTS': {
+      darkColor: rgb(0.50, 0.10, 0.10),      // Deep Red/Maroon #801919
+      accentColor: rgb(0.78, 0.60, 0.10),    // Gold #C79919
+      badgeColor: rgb(0.88, 0.68, 0.15),     // Bright Gold badge
+      goldColor: rgb(0.92, 0.72, 0.12),      // Shiny Gold #EBB81E
+    },
+    'MARKETING': {
+      darkColor: rgb(0.25, 0.10, 0.35),      // Deep Purple/Burgundy #401059
+      accentColor: rgb(0.75, 0.55, 0.10),    // Gold #BF8C19
+      badgeColor: rgb(0.82, 0.62, 0.18),     // Golden badge
+      goldColor: rgb(0.88, 0.68, 0.15),      // Bright Gold #E0AD26
+    }
+  };
+  
+  const colors = colorPalettes[category];
+  const darkColor = colors.darkColor;
+  const accentColor = colors.accentColor;
+  const badgeColor = colors.badgeColor;
+  const gold = colors.goldColor;
+  
+  // Professional color palette (kept for reference)
   const lightGray = rgb(0.95, 0.95, 0.95);
   
   // Clean professional border
@@ -34,7 +65,7 @@ export async function generateCertificatePDF(
     y: 20,
     width: width - 40,
     height: height - 40,
-    borderColor: darkGreen,
+    borderColor: darkColor,
     borderWidth: 2,
   });
   
@@ -44,12 +75,12 @@ export async function generateCertificatePDF(
     y: 25,
     width: width - 50,
     height: height - 50,
-    borderColor: tealGreen,
+    borderColor: accentColor,
     borderWidth: 0.5,
   });
   
   // Subtle corner accents
-  drawCornerAccents(page, width, height, tealGreen, gold);
+  drawCornerAccents(page, width, height, accentColor, gold);
   
   // Load and embed logos
   await embedLogos(pdfDoc, page, width, height);
@@ -66,7 +97,7 @@ export async function generateCertificatePDF(
     y: headerY,
     size: certTitleSize,
     font: timesRomanBold,
-    color: darkGreen,
+    color: darkColor,
   });
   
   // Subtitle "OF APPRECIATION" or "OF PARTICIPATION" - directly below title
@@ -79,7 +110,7 @@ export async function generateCertificatePDF(
     y: subtitleY,
     size: subtitleSize,
     font: timesRoman,
-    color: tealGreen,
+    color: accentColor,
   });
   
   // Event badge - below subtitle with more spacing
@@ -108,7 +139,7 @@ export async function generateCertificatePDF(
     y: eventBadgeY,
     width: eventBadgeWidth - (cornerRadius * 2),
     height: eventBadgeHeight,
-    color: rgb(0.35, 0.73, 0.68),
+    color: badgeColor,
   });
   
   // Left side
@@ -117,7 +148,7 @@ export async function generateCertificatePDF(
     y: eventBadgeY + cornerRadius,
     width: cornerRadius,
     height: eventBadgeHeight - (cornerRadius * 2),
-    color: rgb(0.35, 0.73, 0.68),
+    color: badgeColor,
   });
   
   // Right side
@@ -126,7 +157,7 @@ export async function generateCertificatePDF(
     y: eventBadgeY + cornerRadius,
     width: cornerRadius,
     height: eventBadgeHeight - (cornerRadius * 2),
-    color: rgb(0.35, 0.73, 0.68),
+    color: badgeColor,
   });
   
   // Corners (circles)
@@ -134,28 +165,28 @@ export async function generateCertificatePDF(
     x: eventBadgeX + cornerRadius,
     y: eventBadgeY + cornerRadius,
     size: cornerRadius,
-    color: rgb(0.35, 0.73, 0.68),
+    color: badgeColor,
   });
   
   page.drawCircle({
     x: eventBadgeX + eventBadgeWidth - cornerRadius,
     y: eventBadgeY + cornerRadius,
     size: cornerRadius,
-    color: rgb(0.35, 0.73, 0.68),
+    color: badgeColor,
   });
   
   page.drawCircle({
     x: eventBadgeX + cornerRadius,
     y: eventBadgeY + eventBadgeHeight - cornerRadius,
     size: cornerRadius,
-    color: rgb(0.35, 0.73, 0.68),
+    color: badgeColor,
   });
   
   page.drawCircle({
     x: eventBadgeX + eventBadgeWidth - cornerRadius,
     y: eventBadgeY + eventBadgeHeight - cornerRadius,
     size: cornerRadius,
-    color: rgb(0.35, 0.73, 0.68),
+    color: badgeColor,
   });
   
   // Event badge text
@@ -208,7 +239,7 @@ export async function generateCertificatePDF(
     start: { x: nameX - 30, y: nameY - 12 },
     end: { x: nameX + nameWidth + 30, y: nameY - 12 },
     thickness: 0.5,
-    color: darkGreen,
+    color: darkColor,
   });
   
   // Name text
@@ -217,7 +248,7 @@ export async function generateCertificatePDF(
     y: nameY,
     size: nameSize,
     font: timesRomanBold,
-    color: darkGreen,
+    color: darkColor,
   });
   
   // Achievement description - dynamic event name as category
@@ -254,7 +285,7 @@ export async function generateCertificatePDF(
     y: descY,
     size: descSize,
     font: timesRomanBold,
-    color: tealGreen, // Highlighted grade
+    color: accentColor, // Highlighted grade
   });
   
   page.drawText(line1Part2, {
@@ -270,7 +301,7 @@ export async function generateCertificatePDF(
     y: descY,
     size: descSize,
     font: timesRomanBold,
-    color: tealGreen, // Highlighted event name
+    color: accentColor, // Highlighted event name
   });
   
   page.drawText(line1Part3, {
@@ -314,7 +345,7 @@ export async function generateCertificatePDF(
     y: descY - lineHeight,
     size: descSize,
     font: timesRomanBold,
-    color: tealGreen, // Highlighted in teal color
+    color: accentColor, // Highlighted in accent color
   });
   
   page.drawText(line2Part2, {
@@ -381,7 +412,7 @@ export async function generateCertificatePDF(
     start: { x: width / 2 - sigLineWidth / 2, y: sigY },
     end: { x: width / 2 + sigLineWidth / 2, y: sigY },
     thickness: 1.5,
-    color: darkGreen,
+    color: darkColor,
   });
   
   page.drawCircle({
@@ -405,7 +436,7 @@ export async function generateCertificatePDF(
     y: sigY - 22,
     size: 13,
     font: helveticaBold,
-    color: darkGreen,
+    color: darkColor,
   });
   
   const hodTitle = 'HEAD OF DEPARTMENT';
@@ -430,7 +461,7 @@ export async function generateCertificatePDF(
     width: credBoxWidth,
     height: credBoxHeight,
     color: lightGray,
-    borderColor: tealGreen,
+    borderColor: accentColor,
     borderWidth: 1,
   });
   
@@ -455,7 +486,7 @@ export async function generateCertificatePDF(
     y: credBoxY + 14,
     size: 11,
     font: helveticaBold,
-    color: darkGreen,
+    color: darkColor,
   });
   
   // QR Code
@@ -468,7 +499,7 @@ export async function generateCertificatePDF(
     y: qrY - 4,
     width: qrSize + 8,
     height: qrSize + 8,
-    borderColor: darkGreen,
+    borderColor: darkColor,
     borderWidth: 2,
   });
   
