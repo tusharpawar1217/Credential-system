@@ -1,5 +1,6 @@
 const { MongoClient } = require('mongodb');
 require('dotenv').config({ path: '.env.local' });
+require('dotenv').config({ path: '.env' });
 
 async function deleteAllCertificates() {
   const uri = process.env.MONGODB_URI;
