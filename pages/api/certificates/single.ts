@@ -3,7 +3,7 @@ import clientPromise from '@/lib/mongodb';
 import { generateCertificatePDF } from '@/lib/certificate';
 import { uploadToStorage } from '@/lib/storage';
 import { sendCertificateEmail } from '@/lib/email';
-import { generateCredentialId, formatDate } from '@/lib/utils';
+import { generateCredentialId, getCertificateDate } from '@/lib/utils';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -18,7 +18,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const credentialId = generateCredentialId();
-    const issueDate = formatDate(new Date());
+    const issueDate = getCertificateDate(); // Use fixed date
 
     const pdfBuffer = await generateCertificatePDF(
       name,

@@ -11,3 +11,13 @@ export function formatDate(date: Date): string {
     day: 'numeric',
   });
 }
+
+// Fixed date for certificate generation (17 Feb 2026)
+// Change this date when needed
+export function getCertificateDate(): string {
+  // Uncomment the line below to use fixed date
+  return '17 February 2026';
+  
+  // Comment out the line above and uncomment below to use current date
+  // return formatDate(new Date());
+}
