@@ -168,18 +168,27 @@ export async function generateCertificatePDF(
     color: rgb(1, 1, 1),
   });
   
-  // "THIS CERTIFICATE IS PROUDLY PRESENTED TO:" - adjusted position
+  // "THIS CERTIFICATE IS PROUDLY PRESENTED TO:" - adjusted position with better styling
   const presentedText = 'THIS CERTIFICATE IS PROUDLY PRESENTED TO:';
-  const presentedSize = 13;
-  const presentedWidth = helveticaBold.widthOfTextAtSize(presentedText, presentedSize);
+  const presentedSize = 12;
+  const presentedWidth = helvetica.widthOfTextAtSize(presentedText, presentedSize);
   const presentedY = eventBadgeY - 55; // Adjusted spacing
-  page.drawText(presentedText, {
-    x: width / 2 - presentedWidth / 2,
-    y: presentedY,
-    size: presentedSize,
-    font: helveticaBold,
-    color: rgb(0.3, 0.3, 0.3),
-  });
+  
+  // Letter spacing effect - draw each character with spacing
+  const letterSpacing = 1.5;
+  let currentX = width / 2 - (presentedWidth + (presentedText.length - 1) * letterSpacing) / 2;
+  
+  for (let i = 0; i < presentedText.length; i++) {
+    const char = presentedText[i];
+    page.drawText(char, {
+      x: currentX,
+      y: presentedY,
+      size: presentedSize,
+      font: helvetica,
+      color: rgb(0.4, 0.4, 0.4),
+    });
+    currentX += helvetica.widthOfTextAtSize(char, presentedSize) + letterSpacing;
+  }
   
   // Recipient name section
   const nameY = presentedY - 55;
