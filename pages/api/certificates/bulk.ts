@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import formidable from 'formidable';
 import Papa from 'papaparse';
+import * as XLSX from 'xlsx';
 import fs from 'fs';
 import clientPromise from '@/lib/mongodb';
 import { generateCertificatePDF } from '@/lib/certificate';
@@ -35,22 +36,44 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    console.log(`📄 Processing CSV file: ${file.originalFilename}`);
+    const fileName = file.originalFilename || '';
+    const fileExtension = fileName.split('.').pop()?.toLowerCase();
+
+    console.log(`📄 Processing file: ${fileName}`);
     console.log(`🎯 Event: ${eventName}`);
     console.log(`📜 Certificate Type: ${certificateType}`);
     console.log(`🏷️  Category: ${category}`);
 
-    const csvContent = fs.readFileSync(file.filepath, 'utf-8');
-    const parsed = Papa.parse(csvContent, { header: true, skipEmptyLines: true });
+    let data: any[] = [];
 
-    console.log(`📊 Found ${parsed.data.length} rows in CSV`);
+    // Handle Excel files (.xlsx, .xls)
+    if (fileExtension === 'xlsx' || fileExtension === 'xls') {
+      console.log('📊 Detected Excel file, parsing...');
+      const workbook = XLSX.readFile(file.filepath);
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      data = XLSX.utils.sheet_to_json(worksheet);
+      console.log(`📊 Parsed ${data.length} rows from Excel`);
+    }
+    // Handle CSV files
+    else if (fileExtension === 'csv') {
+      console.log('📄 Detected CSV file, parsing...');
+      const csvContent = fs.readFileSync(file.filepath, 'utf-8');
+      const parsed = Papa.parse(csvContent, { header: true, skipEmptyLines: true });
+      data = parsed.data;
+      console.log(`📄 Parsed ${data.length} rows from CSV`);
+    }
+    else {
+      console.error('❌ Unsupported file format');
+      return res.status(400).json({ error: 'Unsupported file format. Please upload CSV or Excel (.xlsx, .xls) file' });
+    }
 
     const client = await clientPromise;
     const db = client.db('dot-certificates');
     const certificates = [];
     let processedCount = 0;
 
-    for (const row of parsed.data as any[]) {
+    for (const row of data as any[]) {
       const { Name, Email, Grade, 'Grade/Role': GradeRole } = row;
       
       // Support both "Grade" and "Grade/Role" column names
@@ -62,7 +85,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
 
       processedCount++;
-      console.log(`\n🔄 Processing ${processedCount}/${parsed.data.length}: ${Name}`);
+      console.log(`\n🔄 Processing ${processedCount}/${data.length}: ${Name}`);
 
       const credentialId = generateCredentialId();
       const issueDate = getCertificateDate(); // Use fixed date

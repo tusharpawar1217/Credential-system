@@ -443,11 +443,11 @@ export default function Dashboard() {
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-2">CSV File</label>
+                  <label className="block text-gray-700 font-semibold mb-2">CSV or Excel File</label>
                   <div className="relative">
                     <input
                       type="file"
-                      accept=".csv"
+                      accept=".csv,.xlsx,.xls"
                       onChange={(e) => setFile(e.target.files?.[0] || null)}
                       className="hidden"
                       id="csv-upload"
@@ -465,7 +465,7 @@ export default function Dashboard() {
                           <p className="text-teal-600 font-semibold">{file.name}</p>
                         ) : (
                           <>
-                            <p className="text-gray-600 font-medium">Click to upload CSV file</p>
+                            <p className="text-gray-600 font-medium">Click to upload CSV or Excel file</p>
                             <p className="text-sm text-gray-500 mt-1">or drag and drop</p>
                           </>
                         )}
@@ -473,9 +473,10 @@ export default function Dashboard() {
                     </label>
                   </div>
                   <div className="mt-3 p-4 bg-blue-50 rounded-lg">
-                    <p className="text-sm font-semibold text-blue-800 mb-2">CSV Format:</p>
+                    <p className="text-sm font-semibold text-blue-800 mb-2">File Format:</p>
                     <p className="text-sm text-blue-700 font-mono">Name, Email, Grade</p>
                     <p className="text-xs text-blue-600 mt-2">Example: John Doe, john@example.com, Winner</p>
+                    <p className="text-xs text-blue-600 mt-1">Supported: CSV, Excel (.xlsx, .xls)</p>
                   </div>
                 </div>
 
