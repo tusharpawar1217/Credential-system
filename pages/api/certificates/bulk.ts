@@ -9,6 +9,22 @@ import { uploadToStorage } from '@/lib/storage';
 import { sendCertificateEmail } from '@/lib/email';
 import { generateCredentialId, getCertificateDate } from '@/lib/utils';
 
+// Function to clean text from invisible Unicode characters
+function cleanText(text: string): string {
+  if (!text) return text;
+  
+  return text
+    // Remove zero-width characters
+    .replace(/[\u200B-\u200D\uFEFF]/g, '') // Zero-width space, joiner, non-joiner, BOM
+    .replace(/\u2060/g, '') // Word joiner
+    .replace(/\u00A0/g, ' ') // Non-breaking space to regular space
+    // Remove other problematic Unicode characters
+    .replace(/[\u0000-\u001F\u007F-\u009F]/g, '') // Control characters
+    // Normalize whitespace
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export const config = {
   api: {
     bodyParser: false,
@@ -84,17 +100,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         continue;
       }
 
+      // Clean all text fields to remove invisible Unicode characters
+      const cleanName = cleanText(Name);
+      const cleanEmail = cleanText(Email);
+      const cleanGrade = cleanText(grade);
+      const cleanEventName = cleanText(eventName);
+
       processedCount++;
-      console.log(`\n🔄 Processing ${processedCount}/${data.length}: ${Name}`);
+      console.log(`\n🔄 Processing ${processedCount}/${data.length}: ${cleanName}`);
 
       const credentialId = generateCredentialId();
       const issueDate = getCertificateDate(); // Use fixed date
 
-      console.log(`📝 Generating PDF for ${Name}...`);
+      console.log(`📝 Generating PDF for ${cleanName}...`);
       const pdfBuffer = await generateCertificatePDF(
-        Name,
-        eventName,
-        grade,
+        cleanName,
+        cleanEventName,
+        cleanGrade,
         credentialId,
         issueDate,
         certificateType as 'APPRECIATION' | 'PARTICIPATION',
@@ -104,17 +126,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       console.log(`☁️  Uploading to storage...`);
       const storageUrl = await uploadToStorage(
         pdfBuffer,
-        `${credentialId}_${Name.replace(/\s+/g, '_')}.pdf`
+        `${credentialId}_${cleanName.replace(/\s+/g, '_')}.pdf`
       );
 
-      console.log(`📧 Sending email to ${Email}...`);
-      await sendCertificateEmail(Email, Name, eventName, storageUrl, credentialId);
+      console.log(`📧 Sending email to ${cleanEmail}...`);
+      await sendCertificateEmail(cleanEmail, cleanName, cleanEventName, storageUrl, credentialId);
 
       certificates.push({
-        name: Name,
-        email: Email,
-        grade: grade,
-        eventName,
+        name: cleanName,
+        email: cleanEmail,
+        grade: cleanGrade,
+        eventName: cleanEventName,
         certificateType,
         category,
         credentialId,
@@ -123,7 +145,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         createdAt: new Date(),
       });
 
-      console.log(`✅ Completed ${Name}`);
+      console.log(`✅ Completed ${cleanName}`);
     }
 
     if (certificates.length > 0) {

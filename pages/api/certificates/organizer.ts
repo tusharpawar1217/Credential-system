@@ -5,6 +5,19 @@ import { uploadToStorage } from '@/lib/storage';
 import { sendCertificateEmail } from '@/lib/email';
 import { generateCredentialId, getCertificateDate } from '@/lib/utils';
 
+// Function to clean text from invisible Unicode characters
+function cleanText(text: string): string {
+  if (!text) return text;
+  
+  return text
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\u2060/g, '')
+    .replace(/\u00A0/g, ' ')
+    .replace(/[\u0000-\u001F\u007F-\u009F]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -17,12 +30,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
+    // Clean all text fields to remove invisible Unicode characters
+    const cleanName = cleanText(name);
+    const cleanEmail = cleanText(email);
+    const cleanRole = cleanText(role);
+
     const credentialId = generateCredentialId();
     const issueDate = getCertificateDate();
 
     const pdfBuffer = await generateOrganizerCertificatePDF(
-      name,
-      role,
+      cleanName,
+      cleanRole,
       credentialId,
       issueDate,
       category
@@ -30,19 +48,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const storageUrl = await uploadToStorage(
       pdfBuffer,
-      `${credentialId}_${name.replace(/\s+/g, '_')}.pdf`
+      `${credentialId}_${cleanName.replace(/\s+/g, '_')}.pdf`
     );
 
-    await sendCertificateEmail(email, name, `Organizer - ${role}`, storageUrl, credentialId);
+    await sendCertificateEmail(cleanEmail, cleanName, `Organizer - ${cleanRole}`, storageUrl, credentialId);
 
     const client = await clientPromise;
     const db = client.db('dot-certificates');
 
     await db.collection('certificates').insertOne({
-      name,
-      email,
-      grade: role,
-      eventName: `Organizer - ${role}`,
+      name: cleanName,
+      email: cleanEmail,
+      grade: cleanRole,
+      eventName: `Organizer - ${cleanRole}`,
       certificateType: 'APPRECIATION',
       category,
       isOrganizer: true,
