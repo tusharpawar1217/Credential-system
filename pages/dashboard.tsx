@@ -12,7 +12,8 @@ export default function Dashboard() {
   const [message, setMessage] = useState('');
   const [lastCredential, setLastCredential] = useState<{id: string, url: string} | null>(null);
   const [singleEntry, setSingleEntry] = useState({ name: '', email: '', grade: '' });
-  const [activeTab, setActiveTab] = useState<'single' | 'bulk'>('single');
+  const [organizerEntry, setOrganizerEntry] = useState({ name: '', email: '', role: '' });
+  const [activeTab, setActiveTab] = useState<'single' | 'bulk' | 'organizer'>('single');
   const router = useRouter();
 
   const handleLogout = () => {
@@ -78,6 +79,35 @@ export default function Dashboard() {
       setMessage('Certificate generated and emailed successfully!');
       setLastCredential({ id: data.credentialId, url: `/verify/${data.credentialId}` });
       setSingleEntry({ name: '', email: '', grade: '' });
+    } catch (err: any) {
+      setMessage(`Error: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOrganizerSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+
+    try {
+      const res = await fetch('/api/certificates/organizer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          ...organizerEntry,
+          category
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error);
+
+      setMessage('Organizer certificate generated and emailed successfully!');
+      setLastCredential({ id: data.credentialId, url: `/verify/${data.credentialId}` });
+      setOrganizerEntry({ name: '', email: '', role: '' });
     } catch (err: any) {
       setMessage(`Error: ${err.message}`);
     } finally {
@@ -224,6 +254,19 @@ export default function Dashboard() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
                 Bulk Upload
+              </button>
+              <button
+                onClick={() => setActiveTab('organizer')}
+                className={`px-6 py-3 rounded-lg font-semibold transition-all ${
+                  activeTab === 'organizer'
+                    ? 'bg-white text-teal-600 shadow-md'
+                    : 'text-gray-600 hover:text-gray-800'
+                }`}
+              >
+                <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                Organizer
               </button>
             </div>
           </div>
@@ -452,6 +495,97 @@ export default function Dashboard() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                       </svg>
                       Generate All Certificates
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* Organizer Certificate Form */}
+          {activeTab === 'organizer' && (
+            <div className="max-w-2xl mx-auto animate-fade-in">
+              <div className="text-center mb-8">
+                <div className="inline-block bg-gradient-to-br from-purple-100 to-pink-100 p-4 rounded-full mb-4">
+                  <svg className="w-12 h-12 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <h2 className="text-2xl font-bold text-gray-800 mb-2">Organizer Appreciation Certificate</h2>
+                <p className="text-gray-600">For coordinators, volunteers, and organizing team members</p>
+              </div>
+
+              <form onSubmit={handleOrganizerSubmit} className="space-y-6">
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2">Event Category</label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value as 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING')}
+                    className="input-field"
+                    required
+                  >
+                    <option value="TECHNICAL">Technical</option>
+                    <option value="CULTURAL">Cultural</option>
+                    <option value="SPORTS">Sports</option>
+                    <option value="MARKETING">Marketing</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2">Organizer Name</label>
+                  <input
+                    type="text"
+                    value={organizerEntry.name}
+                    onChange={(e) => setOrganizerEntry({ ...organizerEntry, name: e.target.value })}
+                    className="input-field"
+                    placeholder="e.g., John Doe"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2">Email Address</label>
+                  <input
+                    type="email"
+                    value={organizerEntry.email}
+                    onChange={(e) => setOrganizerEntry({ ...organizerEntry, email: e.target.value })}
+                    className="input-field"
+                    placeholder="e.g., john@example.com"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-gray-700 font-semibold mb-2">Role/Position</label>
+                  <input
+                    type="text"
+                    value={organizerEntry.role}
+                    onChange={(e) => setOrganizerEntry({ ...organizerEntry, role: e.target.value })}
+                    className="input-field"
+                    placeholder="e.g., Event Coordinator, Volunteer, Team Lead"
+                    required
+                  />
+                  <p className="text-xs text-gray-500 mt-2">
+                    Examples: Event Coordinator, Volunteer, Team Lead, Technical Head, Cultural Coordinator
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {loading ? (
+                    <>
+                      <div className="spinner mr-2 inline-block"></div>
+                      Generating Certificate...
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                      </svg>
+                      Generate & Email Certificate
                     </>
                   )}
                 </button>

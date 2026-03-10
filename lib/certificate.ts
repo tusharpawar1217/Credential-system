@@ -10,7 +10,9 @@ export async function generateCertificatePDF(
   credentialId: string,
   issueDate: string,
   certificateType: 'APPRECIATION' | 'PARTICIPATION' = 'APPRECIATION',
-  category: 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING' = 'TECHNICAL'
+  category: 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING' = 'TECHNICAL',
+  isOrganizer: boolean = false,
+  organizerRole?: string
 ): Promise<Buffer> {
   const pdfDoc = await PDFDocument.create();
   const page = pdfDoc.addPage([842, 595]); // A4 landscape
@@ -120,7 +122,7 @@ export async function generateCertificatePDF(
     'TECHNICAL': 'NEXUX TANTRA 2K26',
     'CULTURAL': 'TANTRA 2K26',
     'SPORTS': 'TANTRA 2K26',
-    'MARKETING': 'TANTRA 2K26'
+    'MARKETING': 'TANTRA 2K26'  // Removed MARKETING prefix
   };
   const eventBadgeText = categoryBadgeMap[category];
   const eventBadgeTextSize = 20;
@@ -317,7 +319,7 @@ export async function generateCertificatePDF(
     'TECHNICAL': 'NEXUX TANTRA 2K26 Tech Event',
     'CULTURAL': 'CULTURAL TANTRA 2K26 Event',
     'SPORTS': 'SPORTS TANTRA 2K26 Event',
-    'MARKETING': 'MARKETING TANTRA 2K26 Event'
+    'MARKETING': 'TANTRA 2K26 Event'
   };
   const line2Part1 = `at the `;
   const line2Highlight = categoryEventMap[category];
