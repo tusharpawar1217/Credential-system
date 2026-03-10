@@ -87,9 +87,9 @@ export async function generateCertificatePDF(
   // Dynamic badge text based on category
   const categoryBadgeMap = {
     'TECHNICAL': 'NEXUX TANTRA 2K26',
-    'CULTURAL': 'CULTURAL TANTRA 2K26',
-    'SPORTS': 'SPORTS TANTRA 2K26',
-    'MARKETING': 'MARKETING TANTRA 2K26'
+    'CULTURAL': 'TANTRA 2K26',
+    'SPORTS': 'TANTRA 2K26',
+    'MARKETING': 'TANTRA 2K26'
   };
   const eventBadgeText = categoryBadgeMap[category];
   const eventBadgeTextSize = 20;

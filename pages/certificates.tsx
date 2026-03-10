@@ -20,6 +20,12 @@ export default function CertificatesList() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterEvent, setFilterEvent] = useState('');
   const [viewMode, setViewMode] = useState<'table' | 'grouped'>('grouped');
+  const [showResendModal, setShowResendModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
+  const [newEmail, setNewEmail] = useState('');
+  const [actionLoading, setActionLoading] = useState(false);
+  const [actionMessage, setActionMessage] = useState('');
   const router = useRouter();
 
   useEffect(() => {
@@ -31,6 +37,79 @@ export default function CertificatesList() {
       setFilterEvent(eventParam);
     }
   }, [router.query]);
+
+  const handleResendEmail = async () => {
+    if (!selectedCertificate || !newEmail) return;
+
+    setActionLoading(true);
+    setActionMessage('');
+
+    try {
+      const res = await fetch('/api/certificates/resend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          certificateId: selectedCertificate._id,
+          newEmail: newEmail
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error);
+
+      setActionMessage('Email resent successfully!');
+      setShowResendModal(false);
+      setNewEmail('');
+      fetchCertificates(); // Refresh list
+    } catch (error: any) {
+      setActionMessage(`Error: ${error.message}`);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleDeleteCertificate = async () => {
+    if (!selectedCertificate) return;
+
+    setActionLoading(true);
+    setActionMessage('');
+
+    try {
+      const res = await fetch('/api/certificates/delete', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          certificateId: selectedCertificate._id
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error);
+
+      setActionMessage('Certificate deleted successfully!');
+      setShowDeleteModal(false);
+      fetchCertificates(); // Refresh list
+    } catch (error: any) {
+      setActionMessage(`Error: ${error.message}`);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const openResendModal = (cert: Certificate) => {
+    setSelectedCertificate(cert);
+    setNewEmail(cert.email);
+    setShowResendModal(true);
+    setActionMessage('');
+  };
+
+  const openDeleteModal = (cert: Certificate) => {
+    setSelectedCertificate(cert);
+    setShowDeleteModal(true);
+    setActionMessage('');
+  };
 
   const fetchCertificates = async () => {
     try {
@@ -243,6 +322,27 @@ export default function CertificatesList() {
                                 Download
                               </a>
                             </div>
+                            
+                            <div className="mt-2 flex gap-2">
+                              <button
+                                onClick={() => openResendModal(cert)}
+                                className="flex-1 text-center bg-orange-600 text-white px-3 py-2 rounded text-sm hover:bg-orange-700 flex items-center justify-center"
+                              >
+                                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                                Resend
+                              </button>
+                              <button
+                                onClick={() => openDeleteModal(cert)}
+                                className="flex-1 text-center bg-red-600 text-white px-3 py-2 rounded text-sm hover:bg-red-700 flex items-center justify-center"
+                              >
+                                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                Delete
+                              </button>
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -325,6 +425,20 @@ export default function CertificatesList() {
                         >
                           Download
                         </a>
+                        <span className="text-gray-300">|</span>
+                        <button
+                          onClick={() => openResendModal(cert)}
+                          className="text-orange-600 hover:text-orange-900"
+                        >
+                          Resend
+                        </button>
+                        <span className="text-gray-300">|</span>
+                        <button
+                          onClick={() => openDeleteModal(cert)}
+                          className="text-red-600 hover:text-red-900"
+                        >
+                          Delete
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -334,6 +448,172 @@ export default function CertificatesList() {
           </div>
         )}
       </div>
+
+      {/* Action Message */}
+      {actionMessage && (
+        <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg animate-slide-down ${
+          actionMessage.includes('Error') ? 'bg-red-50 border-l-4 border-red-500 text-red-700' : 'bg-green-50 border-l-4 border-green-500 text-green-700'
+        }`}>
+          <div className="flex items-center justify-between">
+            <span>{actionMessage}</span>
+            <button onClick={() => setActionMessage('')} className="ml-4 text-xl font-bold">&times;</button>
+          </div>
+        </div>
+      )}
+
+      {/* Resend Email Modal */}
+      {showResendModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full animate-slide-up">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-bold text-gray-800 flex items-center">
+                  <svg className="w-6 h-6 mr-2 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  Resend Certificate
+                </h3>
+                <button
+                  onClick={() => setShowResendModal(false)}
+                  className="text-gray-400 hover:text-gray-600 transition"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            
+            <div className="p-6">
+              <div className="mb-4 p-4 bg-blue-50 rounded-lg">
+                <p className="text-sm text-blue-800">
+                  <span className="font-semibold">Recipient:</span> {selectedCertificate?.name}
+                </p>
+                <p className="text-sm text-blue-800">
+                  <span className="font-semibold">Event:</span> {selectedCertificate?.eventName}
+                </p>
+                <p className="text-sm text-blue-800">
+                  <span className="font-semibold">Current Email:</span> {selectedCertificate?.email}
+                </p>
+              </div>
+
+              <div className="mb-6">
+                <label className="block text-gray-700 font-semibold mb-2">New Email Address</label>
+                <input
+                  type="email"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  className="input-field"
+                  placeholder="Enter new email address"
+                  required
+                />
+                <p className="text-xs text-gray-500 mt-2">
+                  The certificate will be resent to this email address and updated in the database.
+                </p>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowResendModal(false)}
+                  className="flex-1 px-4 py-3 border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition"
+                  disabled={actionLoading}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleResendEmail}
+                  disabled={actionLoading || !newEmail}
+                  className="flex-1 btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {actionLoading ? (
+                    <>
+                      <div className="spinner mr-2 inline-block"></div>
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                      </svg>
+                      Resend Email
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full animate-slide-up">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-bold text-gray-800 flex items-center">
+                  <svg className="w-6 h-6 mr-2 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                  Delete Certificate
+                </h3>
+                <button
+                  onClick={() => setShowDeleteModal(false)}
+                  className="text-gray-400 hover:text-gray-600 transition"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            
+            <div className="p-6">
+              <div className="mb-6 p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
+                <p className="text-red-800 font-semibold mb-2">⚠️ Warning: This action cannot be undone!</p>
+                <p className="text-sm text-red-700 mb-3">
+                  You are about to permanently delete this certificate:
+                </p>
+                <div className="text-sm text-red-800 space-y-1">
+                  <p><span className="font-semibold">Recipient:</span> {selectedCertificate?.name}</p>
+                  <p><span className="font-semibold">Email:</span> {selectedCertificate?.email}</p>
+                  <p><span className="font-semibold">Event:</span> {selectedCertificate?.eventName}</p>
+                  <p><span className="font-semibold">Credential ID:</span> {selectedCertificate?.credentialId}</p>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowDeleteModal(false)}
+                  className="flex-1 px-4 py-3 border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition"
+                  disabled={actionLoading}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleDeleteCertificate}
+                  disabled={actionLoading}
+                  className="flex-1 btn-danger disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {actionLoading ? (
+                    <>
+                      <div className="spinner mr-2 inline-block"></div>
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                      Delete Certificate
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
