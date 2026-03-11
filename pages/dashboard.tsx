@@ -365,7 +365,7 @@ export default function Dashboard() {
                     <option value="First Prize">First Prize</option>
                     <option value="Second Prize">Second Prize</option>
                     <option value="Third Prize">Third Prize</option>
-                    <option value="Runner Up">Runner Up</option>
+                    <option value="Runner-up">Runner-up</option>
                     <option value="Participant">Participant</option>
                     <option value="Excellence">Excellence</option>
                     <option value="Outstanding Performance">Outstanding Performance</option>
