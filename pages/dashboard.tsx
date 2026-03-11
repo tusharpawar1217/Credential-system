@@ -353,14 +353,22 @@ export default function Dashboard() {
 
                 <div>
                   <label className="block text-gray-700 font-semibold mb-2">Grade/Achievement</label>
-                  <input
-                    type="text"
+                  <select
                     value={singleEntry.grade}
                     onChange={(e) => setSingleEntry({ ...singleEntry, grade: e.target.value })}
                     className="input-field"
-                    placeholder="e.g., Winner, First Prize, Participant"
                     required
-                  />
+                  >
+                    <option value="">Select Achievement</option>
+                    <option value="Winner">Winner</option>
+                    <option value="First Prize">First Prize</option>
+                    <option value="Second Prize">Second Prize</option>
+                    <option value="Third Prize">Third Prize</option>
+                    <option value="Runner Up">Runner Up</option>
+                    <option value="Participant">Participant</option>
+                    <option value="Excellence">Excellence</option>
+                    <option value="Outstanding Performance">Outstanding Performance</option>
+                  </select>
                 </div>
 
                 <button
