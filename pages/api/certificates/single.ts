@@ -3,7 +3,7 @@ import clientPromise from '@/lib/mongodb';
 import { generateCertificatePDF } from '@/lib/certificate';
 import { uploadToStorage } from '@/lib/storage';
 import { sendCertificateEmail } from '@/lib/email';
-import { generateCredentialId, getCertificateDate } from '@/lib/utils';
+import { generateCredentialId, getCertificateDate, normalizeGrade } from '@/lib/utils';
 
 // Function to clean text from invisible Unicode characters
 function cleanText(text: string): string {
@@ -33,7 +33,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Clean all text fields to remove invisible Unicode characters
     const cleanName = cleanText(name);
     const cleanEmail = cleanText(email);
-    const cleanGrade = cleanText(grade);
+    const cleanGrade = normalizeGrade(cleanText(grade)); // Normalize grade for consistency
     const cleanEventName = cleanText(eventName);
 
     const credentialId = generateCredentialId();
