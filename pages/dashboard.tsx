@@ -6,7 +6,7 @@ import Image from 'next/image';
 export default function Dashboard() {
   const [file, setFile] = useState<File | null>(null);
   const [eventName, setEventName] = useState('');
-  const [certificateType, setCertificateType] = useState<'APPRECIATION' | 'PARTICIPATION'>('APPRECIATION');
+  const [certificateType, setCertificateType] = useState<'APPRECIATION' | 'PARTICIPATION' | 'ACHIEVEMENT'>('APPRECIATION');
   const [category, setCategory] = useState<'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING'>('TECHNICAL');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
@@ -290,12 +290,13 @@ export default function Dashboard() {
                     <label className="block text-gray-700 font-semibold mb-2">Certificate Type</label>
                     <select
                       value={certificateType}
-                      onChange={(e) => setCertificateType(e.target.value as 'APPRECIATION' | 'PARTICIPATION')}
+                      onChange={(e) => setCertificateType(e.target.value as 'APPRECIATION' | 'PARTICIPATION' | 'ACHIEVEMENT')}
                       className="input-field"
                       required
                     >
                       <option value="APPRECIATION">Certificate of Appreciation</option>
                       <option value="PARTICIPATION">Certificate of Participation</option>
+                      <option value="ACHIEVEMENT">Certificate of Achievement</option>
                     </select>
                   </div>
 
@@ -413,12 +414,13 @@ export default function Dashboard() {
                     <label className="block text-gray-700 font-semibold mb-2">Certificate Type</label>
                     <select
                       value={certificateType}
-                      onChange={(e) => setCertificateType(e.target.value as 'APPRECIATION' | 'PARTICIPATION')}
+                      onChange={(e) => setCertificateType(e.target.value as 'APPRECIATION' | 'PARTICIPATION' | 'ACHIEVEMENT')}
                       className="input-field"
                       required
                     >
                       <option value="APPRECIATION">Certificate of Appreciation</option>
                       <option value="PARTICIPATION">Certificate of Participation</option>
+                      <option value="ACHIEVEMENT">Certificate of Achievement</option>
                     </select>
                   </div>
 

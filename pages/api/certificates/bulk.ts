@@ -119,7 +119,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         cleanGrade,
         credentialId,
         issueDate,
-        certificateType as 'APPRECIATION' | 'PARTICIPATION',
+        certificateType as 'APPRECIATION' | 'PARTICIPATION' | 'ACHIEVEMENT',
         category as 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING'
       );
 

@@ -9,7 +9,7 @@ export async function generateCertificatePDF(
   grade: string,
   credentialId: string,
   issueDate: string,
-  certificateType: 'APPRECIATION' | 'PARTICIPATION' = 'APPRECIATION',
+  certificateType: 'APPRECIATION' | 'PARTICIPATION' | 'ACHIEVEMENT' = 'APPRECIATION',
   category: 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING' = 'TECHNICAL',
   isOrganizer: boolean = false,
   organizerRole?: string
