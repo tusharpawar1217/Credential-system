@@ -15,3 +15,39 @@ Follow the prompts to enter:
 - Password
 
 The script will create an admin user with hashed password in the database.
+
+
+## Normalize Grades
+
+Normalizes all grade/achievement values in existing certificates to ensure consistent statistics.
+
+This script converts variations like:
+- "Runner-up" → "Runner Up"
+- "runner up" → "Runner Up"
+- "first" → "First Prize"
+- "1st" → "First Prize"
+- etc.
+
+### Usage
+
+```bash
+node scripts/normalize-grades.js
+```
+
+The script will:
+1. Connect to your MongoDB database
+2. Find all certificates
+3. Normalize grade values to standard format
+4. Update records that need normalization
+5. Display a summary of changes
+
+### When to Use
+
+Run this script when:
+- You notice duplicate entries in statistics (e.g., "Runner-up" and "Runner Up" shown separately)
+- After importing old data with inconsistent formatting
+- After changing grade naming conventions
+
+### Note
+
+This is a one-time migration script. New certificates will automatically use normalized values.
