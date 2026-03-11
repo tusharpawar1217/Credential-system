@@ -258,18 +258,42 @@ export async function generateCertificatePDF(
   const descSize = 14;
   const lineHeight = 20;
   
-  // Line 1: Highlight grade and eventName (admin inputs)
-  const line1Part1 = `Who has secured the `;
-  const line1Part2 = ` prize in the `;
-  const line1Part3 = ` category`;
+  // Different content based on certificate type
+  let line1Part1, line1Part2, line1Part3;
+  
+  if (certificateType === 'PARTICIPATION') {
+    // For participation certificates: "Who has participated in the [eventName] category"
+    line1Part1 = `Who has participated in the `;
+    line1Part2 = ` category`;
+    line1Part3 = ``;
+  } else {
+    // For appreciation/achievement certificates: "Who has secured the [grade] prize in the [eventName] category"
+    line1Part1 = `Who has secured the `;
+    line1Part2 = ` prize in the `;
+    line1Part3 = ` category`;
+  }
   
   // Calculate widths for positioning
   const line1Part1Width = timesRoman.widthOfTextAtSize(line1Part1, descSize);
-  const gradeWidth = timesRomanBold.widthOfTextAtSize(grade, descSize);
-  const line1Part2Width = timesRoman.widthOfTextAtSize(line1Part2, descSize);
-  const eventNameWidth = timesRomanBold.widthOfTextAtSize(eventName, descSize);
-  const line1Part3Width = timesRoman.widthOfTextAtSize(line1Part3, descSize);
-  const line1TotalWidth = line1Part1Width + gradeWidth + line1Part2Width + eventNameWidth + line1Part3Width;
+  let gradeWidth = 0;
+  let line1Part2Width = 0;
+  let eventNameWidth = 0;
+  let line1Part3Width = 0;
+  let line1TotalWidth = 0;
+  
+  if (certificateType === 'PARTICIPATION') {
+    // For participation: only eventName is highlighted
+    eventNameWidth = timesRomanBold.widthOfTextAtSize(eventName, descSize);
+    line1Part2Width = timesRoman.widthOfTextAtSize(line1Part2, descSize);
+    line1TotalWidth = line1Part1Width + eventNameWidth + line1Part2Width;
+  } else {
+    // For appreciation/achievement: both grade and eventName are highlighted
+    gradeWidth = timesRomanBold.widthOfTextAtSize(grade, descSize);
+    line1Part2Width = timesRoman.widthOfTextAtSize(line1Part2, descSize);
+    eventNameWidth = timesRomanBold.widthOfTextAtSize(eventName, descSize);
+    line1Part3Width = timesRoman.widthOfTextAtSize(line1Part3, descSize);
+    line1TotalWidth = line1Part1Width + gradeWidth + line1Part2Width + eventNameWidth + line1Part3Width;
+  }
   
   const line1StartX = width / 2 - line1TotalWidth / 2;
   
@@ -282,37 +306,57 @@ export async function generateCertificatePDF(
     color: rgb(0.2, 0.2, 0.2),
   });
   
-  page.drawText(grade, {
-    x: line1StartX + line1Part1Width,
-    y: descY,
-    size: descSize,
-    font: timesRomanBold,
-    color: accentColor, // Highlighted grade
-  });
-  
-  page.drawText(line1Part2, {
-    x: line1StartX + line1Part1Width + gradeWidth,
-    y: descY,
-    size: descSize,
-    font: timesRoman,
-    color: rgb(0.2, 0.2, 0.2),
-  });
-  
-  page.drawText(eventName, {
-    x: line1StartX + line1Part1Width + gradeWidth + line1Part2Width,
-    y: descY,
-    size: descSize,
-    font: timesRomanBold,
-    color: accentColor, // Highlighted event name
-  });
-  
-  page.drawText(line1Part3, {
-    x: line1StartX + line1Part1Width + gradeWidth + line1Part2Width + eventNameWidth,
-    y: descY,
-    size: descSize,
-    font: timesRoman,
-    color: rgb(0.2, 0.2, 0.2),
-  });
+  if (certificateType === 'PARTICIPATION') {
+    // For participation: highlight eventName only
+    page.drawText(eventName, {
+      x: line1StartX + line1Part1Width,
+      y: descY,
+      size: descSize,
+      font: timesRomanBold,
+      color: accentColor, // Highlighted event name
+    });
+    
+    page.drawText(line1Part2, {
+      x: line1StartX + line1Part1Width + eventNameWidth,
+      y: descY,
+      size: descSize,
+      font: timesRoman,
+      color: rgb(0.2, 0.2, 0.2),
+    });
+  } else {
+    // For appreciation/achievement: highlight both grade and eventName
+    page.drawText(grade, {
+      x: line1StartX + line1Part1Width,
+      y: descY,
+      size: descSize,
+      font: timesRomanBold,
+      color: accentColor, // Highlighted grade
+    });
+    
+    page.drawText(line1Part2, {
+      x: line1StartX + line1Part1Width + gradeWidth,
+      y: descY,
+      size: descSize,
+      font: timesRoman,
+      color: rgb(0.2, 0.2, 0.2),
+    });
+    
+    page.drawText(eventName, {
+      x: line1StartX + line1Part1Width + gradeWidth + line1Part2Width,
+      y: descY,
+      size: descSize,
+      font: timesRomanBold,
+      color: accentColor, // Highlighted event name
+    });
+    
+    page.drawText(line1Part3, {
+      x: line1StartX + line1Part1Width + gradeWidth + line1Part2Width + eventNameWidth,
+      y: descY,
+      size: descSize,
+      font: timesRoman,
+      color: rgb(0.2, 0.2, 0.2),
+    });
+  }
   
   // Line 2: Highlight event with category-specific text
   const categoryEventMap = {
