@@ -225,7 +225,7 @@ export async function generateOrganizerCertificatePDF(
     'TECHNICAL': 'NEXUX TANTRA 2K26 Tech Event',
     'CULTURAL': 'CULTURAL TANTRA 2K26 Event',
     'SPORTS': 'SPORTS TANTRA 2K26 Event',
-    'MARKETING': 'MARKETING TANTRA 2K26 Event'
+    'MARKETING': 'TANTRA 2K26 Event'
   };
   
   // Line 1
