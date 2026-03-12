@@ -13,7 +13,7 @@ interface Statistics {
   organizerCategoryStats: { category: string; count: number }[];
 }
 
-type ChartType = 'bar' | 'pie' | 'histogram' | 'donut';
+type ChartType = 'bar' | 'pie' | 'histogram';
 
 export default function Statistics() {
   const router = useRouter();
@@ -241,7 +241,7 @@ export default function Statistics() {
                   <span className="text-gray-500 text-sm">{activeTab === 'participants' ? 'participants' : 'organizers'}</span>
                 </div>
               </div>
-              <div className="relative h-10 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full overflow-hidden shadow-inner">
+              <div className="relative h-8 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full overflow-hidden shadow-inner">
                 <div 
                   className="absolute top-0 left-0 h-full bg-gradient-to-r from-teal-400 via-teal-500 to-green-500 rounded-full transition-all duration-1000 ease-out group-hover:from-teal-500 group-hover:via-teal-600 group-hover:to-green-600 shadow-lg"
                   style={{ width: `${(event.count / maxCount) * 100}%` }}
@@ -249,8 +249,8 @@ export default function Statistics() {
                   <div className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent rounded-full"></div>
                   <div className="absolute inset-0 bg-white/10 animate-pulse rounded-full"></div>
                 </div>
-                <div className="absolute inset-0 flex items-center justify-end pr-4">
-                  <span className="text-white font-semibold text-sm drop-shadow-md">
+                <div className="absolute inset-0 flex items-center justify-end pr-3">
+                  <span className="text-white font-semibold text-xs drop-shadow-md">
                     {((event.count / maxCount) * 100).toFixed(1)}%
                   </span>
                 </div>
@@ -340,107 +340,6 @@ export default function Statistics() {
               </button>
             );
           })}
-        </div>
-        
-        {/* Chart Footer */}
-        <div className="text-center text-sm text-gray-500 border-t pt-4 mt-6">
-          Click on any chart element to view participant details
-        </div>
-      </div>
-    );
-  };
-
-  // Render Donut Chart - Enhanced
-  const renderDonutChart = () => {
-    if (!stats || stats.eventStats.length === 0) return null;
-    
-    const total = stats.eventStats.reduce((sum, item) => sum + item.count, 0);
-    let currentAngle = 0;
-    const colors = [
-      '#14B8A6', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B',
-      '#EF4444', '#6366F1', '#84CC16', '#06B6D4', '#F97316', '#8B5A2B'
-    ];
-
-    return (
-      <div className="bg-gradient-to-br from-gray-50 to-white p-8 rounded-2xl shadow-lg border border-gray-100">
-        <div className="flex flex-col lg:flex-row items-center gap-8">
-          {/* Donut Chart */}
-          <div className="relative w-80 h-80 flex-shrink-0">
-            <svg viewBox="0 0 100 100" className="transform -rotate-90 w-full h-full drop-shadow-lg">
-              {stats.eventStats.map((event, index) => {
-                const percentage = (event.count / total) * 100;
-                const angle = (percentage / 100) * 360;
-                const startAngle = currentAngle;
-                currentAngle += angle;
-                
-                const outerRadius = 45;
-                const innerRadius = 25;
-                
-                const x1 = 50 + outerRadius * Math.cos((startAngle * Math.PI) / 180);
-                const y1 = 50 + outerRadius * Math.sin((startAngle * Math.PI) / 180);
-                const x2 = 50 + outerRadius * Math.cos((currentAngle * Math.PI) / 180);
-                const y2 = 50 + outerRadius * Math.sin((currentAngle * Math.PI) / 180);
-                
-                const x3 = 50 + innerRadius * Math.cos((currentAngle * Math.PI) / 180);
-                const y3 = 50 + innerRadius * Math.sin((currentAngle * Math.PI) / 180);
-                const x4 = 50 + innerRadius * Math.cos((startAngle * Math.PI) / 180);
-                const y4 = 50 + innerRadius * Math.sin((startAngle * Math.PI) / 180);
-                
-                const largeArc = angle > 180 ? 1 : 0;
-                
-                return (
-                  <path
-                    key={index}
-                    d={`M ${x1} ${y1} A ${outerRadius} ${outerRadius} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${x4} ${y4} Z`}
-                    fill={colors[index % colors.length]}
-                    className="hover:opacity-80 transition-all duration-300 cursor-pointer hover:scale-105"
-                    style={{ transformOrigin: '50% 50%' }}
-                    onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
-                    onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
-                    onMouseLeave={hideTooltip}
-                    onMouseMove={(e) => showTooltip(e, event.eventName, event.count)}
-                  />
-                );
-              })}
-            </svg>
-            
-            {/* Center Content */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-center">
-                <div className="text-3xl font-bold text-gray-800">{total}</div>
-                <div className="text-sm text-gray-600 font-medium">Total</div>
-                <div className="text-xs text-gray-500">Certificates</div>
-              </div>
-            </div>
-          </div>
-          
-          {/* Legend */}
-          <div className="flex-1 w-full">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto">
-              {stats.eventStats.map((event, index) => (
-                <button
-                  key={index}
-                  onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
-                  onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
-                  onMouseLeave={hideTooltip}
-                  className="flex items-center gap-3 w-full hover:bg-gray-50 p-3 rounded-lg transition-all duration-200 text-left border border-transparent hover:border-gray-200 hover:shadow-md"
-                >
-                  <div 
-                    className="w-4 h-4 rounded-full flex-shrink-0 shadow-sm" 
-                    style={{ backgroundColor: colors[index % colors.length] }}
-                  ></div>
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-sm text-gray-800 truncate">{event.eventName}</div>
-                    <div className="flex items-center gap-2 text-xs text-gray-500">
-                      <span className="font-medium">{event.count} participants</span>
-                      <span>•</span>
-                      <span>{((event.count / total) * 100).toFixed(1)}%</span>
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
         
         {/* Chart Footer */}
@@ -565,7 +464,6 @@ export default function Statistics() {
                   <option value="bar">📊 Bar Chart (Horizontal)</option>
                   <option value="pie">🥧 Pie Chart (Proportional)</option>
                   <option value="histogram">📈 Histogram (Flexible Grid)</option>
-                  <option value="donut">🍩 Donut Chart (Central Stats)</option>
                 </select>
               </div>
             </div>
@@ -610,19 +508,16 @@ export default function Statistics() {
                     {chartType === 'bar' && 'Event Participation Overview'}
                     {chartType === 'pie' && 'Event Distribution Analysis'}
                     {chartType === 'histogram' && 'Event Comparison Chart'}
-                    {chartType === 'donut' && 'Event Distribution (Donut View)'}
                   </h3>
                   <p className="text-gray-600 text-lg">
                     {chartType === 'bar' && 'Horizontal bar chart showing participation levels across all events'}
                     {chartType === 'pie' && 'Proportional view of event participation with detailed breakdown'}
                     {chartType === 'histogram' && 'Flexible grid layout comparing event participation levels'}
-                    {chartType === 'donut' && 'Circular visualization with central summary statistics'}
                   </p>
                 </div>
                 {chartType === 'bar' && renderBarChart()}
                 {chartType === 'pie' && renderPieChart()}
                 {chartType === 'histogram' && renderHistogram()}
-                {chartType === 'donut' && renderDonutChart()}
               </div>
 
               {/* Achievement/Role Distribution */}
