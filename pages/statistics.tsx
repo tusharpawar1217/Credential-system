@@ -13,7 +13,7 @@ interface Statistics {
   organizerCategoryStats: { category: string; count: number }[];
 }
 
-type ChartType = 'bar' | 'pie' | 'histogram' | 'donut' | 'area' | 'line';
+type ChartType = 'bar' | 'pie' | 'histogram' | 'donut';
 
 export default function Statistics() {
   const router = useRouter();
@@ -24,6 +24,23 @@ export default function Statistics() {
   const [endDate, setEndDate] = useState('');
   const [chartType, setChartType] = useState<ChartType>('bar');
   const [activeTab, setActiveTab] = useState<'participants' | 'organizers'>('participants');
+  const [tooltip, setTooltip] = useState<{
+    show: boolean;
+    x: number;
+    y: number;
+    content: string;
+    eventName: string;
+    count: number;
+    percentage: number;
+  }>({
+    show: false,
+    x: 0,
+    y: 0,
+    content: '',
+    eventName: '',
+    count: 0,
+    percentage: 0
+  });
 
   const fetchStatistics = () => {
     setLoading(true);
@@ -59,6 +76,26 @@ export default function Statistics() {
   };
 
   const maxCount = stats?.eventStats.reduce((max, item) => Math.max(max, item.count), 0) || 1;
+  const totalCount = stats?.eventStats.reduce((sum, item) => sum + item.count, 0) || 1;
+
+  // Show tooltip
+  const showTooltip = (event: React.MouseEvent, eventName: string, count: number) => {
+    const percentage = (count / totalCount) * 100;
+    setTooltip({
+      show: true,
+      x: event.clientX + 10,
+      y: event.clientY - 10,
+      content: `${count} ${activeTab === 'participants' ? 'participants' : 'organizers'}`,
+      eventName,
+      count,
+      percentage
+    });
+  };
+
+  // Hide tooltip
+  const hideTooltip = () => {
+    setTooltip(prev => ({ ...prev, show: false }));
+  };
 
   // Render Pie Chart - Enhanced with better layout
   const renderPieChart = () => {
@@ -98,6 +135,9 @@ export default function Statistics() {
                     className="hover:opacity-80 transition-all duration-300 cursor-pointer hover:scale-105"
                     style={{ transformOrigin: '50% 50%' }}
                     onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
+                    onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
+                    onMouseLeave={hideTooltip}
+                    onMouseMove={(e) => showTooltip(e, event.eventName, event.count)}
                   />
                 );
               })}
@@ -121,6 +161,8 @@ export default function Statistics() {
                 <button
                   key={index}
                   onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
+                  onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
+                  onMouseLeave={hideTooltip}
                   className="flex items-center gap-3 w-full hover:bg-gray-50 p-3 rounded-lg transition-all duration-200 text-left border border-transparent hover:border-gray-200 hover:shadow-md"
                 >
                   <div 
@@ -177,6 +219,9 @@ export default function Statistics() {
               <button
                 key={index}
                 onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
+                onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
+                onMouseLeave={hideTooltip}
+                onMouseMove={(e) => showTooltip(e, event.eventName, event.count)}
                 className="group flex flex-col items-center gap-3 hover:scale-105 transition-all duration-300 min-w-0 flex-shrink-0"
                 style={{ width: `${Math.max(60, 100 - stats.eventStats.length * 2)}px` }}
               >
@@ -265,6 +310,9 @@ export default function Statistics() {
               <button
                 key={index}
                 onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
+                onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
+                onMouseLeave={hideTooltip}
+                onMouseMove={(e) => showTooltip(e, event.eventName, event.count)}
                 className="group flex flex-col items-center gap-3 hover:scale-105 transition-all duration-300 w-full max-w-20"
               >
                 {/* Count Label */}
@@ -354,6 +402,9 @@ export default function Statistics() {
                     className="hover:opacity-80 transition-all duration-300 cursor-pointer hover:scale-105"
                     style={{ transformOrigin: '50% 50%' }}
                     onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
+                    onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
+                    onMouseLeave={hideTooltip}
+                    onMouseMove={(e) => showTooltip(e, event.eventName, event.count)}
                   />
                 );
               })}
@@ -376,6 +427,8 @@ export default function Statistics() {
                 <button
                   key={index}
                   onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
+                  onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
+                  onMouseLeave={hideTooltip}
                   className="flex items-center gap-3 w-full hover:bg-gray-50 p-3 rounded-lg transition-all duration-200 text-left border border-transparent hover:border-gray-200 hover:shadow-md"
                 >
                   <div 
@@ -394,255 +447,6 @@ export default function Statistics() {
               ))}
             </div>
           </div>
-        </div>
-        
-        {/* Chart Footer */}
-        <div className="text-center text-sm text-gray-500 border-t pt-4 mt-6">
-          Click on any chart element to view participant details
-        </div>
-      </div>
-    );
-  };
-
-  // Render Area Chart - Enhanced
-  const renderAreaChart = () => {
-    if (!stats || stats.eventStats.length === 0) return null;
-    
-    const sortedStats = [...stats.eventStats].sort((a, b) => a.count - b.count);
-    const maxValue = Math.max(...sortedStats.map(item => item.count));
-    const width = 900;
-    const height = 400;
-    const padding = 80;
-    
-    const xStep = (width - 2 * padding) / (sortedStats.length - 1);
-    
-    const points = sortedStats.map((event, index) => {
-      const x = padding + index * xStep;
-      const y = height - padding - ((event.count / maxValue) * (height - 2 * padding));
-      return { x, y, event };
-    });
-    
-    const pathData = `M ${padding} ${height - padding} L ${points.map(p => `${p.x} ${p.y}`).join(' L ')} L ${width - padding} ${height - padding} Z`;
-    
-    return (
-      <div className="bg-gradient-to-br from-gray-50 to-white p-8 rounded-2xl shadow-lg border border-gray-100">
-        <div className="overflow-x-auto">
-          <svg width={width} height={height} className="w-full h-auto min-w-[800px]">
-            <defs>
-              <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.8"/>
-                <stop offset="50%" stopColor="#14B8A6" stopOpacity="0.4"/>
-                <stop offset="100%" stopColor="#14B8A6" stopOpacity="0.1"/>
-              </linearGradient>
-              <filter id="dropShadow">
-                <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.3"/>
-              </filter>
-            </defs>
-            
-            {/* Grid lines */}
-            {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => (
-              <g key={index}>
-                <line
-                  x1={padding}
-                  y1={height - padding - ratio * (height - 2 * padding)}
-                  x2={width - padding}
-                  y2={height - padding - ratio * (height - 2 * padding)}
-                  stroke="#E5E7EB"
-                  strokeWidth="1"
-                  strokeDasharray="5,5"
-                />
-                <text
-                  x={padding - 15}
-                  y={height - padding - ratio * (height - 2 * padding) + 5}
-                  textAnchor="end"
-                  className="text-sm fill-gray-500 font-medium"
-                >
-                  {Math.round(ratio * maxValue)}
-                </text>
-              </g>
-            ))}
-            
-            {/* Area */}
-            <path
-              d={pathData}
-              fill="url(#areaGradient)"
-              className="cursor-pointer"
-              filter="url(#dropShadow)"
-            />
-            
-            {/* Line */}
-            <path
-              d={`M ${points.map(p => `${p.x} ${p.y}`).join(' L ')}`}
-              fill="none"
-              stroke="#14B8A6"
-              strokeWidth="4"
-              filter="url(#dropShadow)"
-            />
-            
-            {/* Data points */}
-            {points.map((point, index) => (
-              <g key={index}>
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="8"
-                  fill="white"
-                  stroke="#14B8A6"
-                  strokeWidth="4"
-                  className="cursor-pointer hover:r-10 transition-all drop-shadow-lg"
-                  onClick={() => router.push(`/certificates?event=${encodeURIComponent(point.event.eventName)}`)}
-                />
-                <text
-                  x={point.x}
-                  y={point.y - 20}
-                  textAnchor="middle"
-                  className="text-sm font-bold fill-teal-600"
-                >
-                  {point.event.count}
-                </text>
-              </g>
-            ))}
-            
-            {/* X-axis labels */}
-            {points.map((point, index) => (
-              <text
-                key={index}
-                x={point.x}
-                y={height - padding + 25}
-                textAnchor="middle"
-                className="text-sm fill-gray-600 font-medium"
-              >
-                {point.event.eventName.length > 12 ? point.event.eventName.substring(0, 12) + '...' : point.event.eventName}
-              </text>
-            ))}
-            
-            {/* Axis lines */}
-            <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#374151" strokeWidth="2"/>
-            <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="#374151" strokeWidth="2"/>
-          </svg>
-        </div>
-        
-        {/* Chart Footer */}
-        <div className="text-center text-sm text-gray-500 border-t pt-4 mt-6">
-          Click on any chart element to view participant details
-        </div>
-      </div>
-    );
-  };
-
-  // Render Line Chart - Enhanced
-  const renderLineChart = () => {
-    if (!stats || stats.eventStats.length === 0) return null;
-    
-    const sortedStats = [...stats.eventStats].sort((a, b) => a.count - b.count);
-    const maxValue = Math.max(...sortedStats.map(item => item.count));
-    const width = 900;
-    const height = 400;
-    const padding = 80;
-    
-    const xStep = (width - 2 * padding) / (sortedStats.length - 1);
-    
-    const points = sortedStats.map((event, index) => {
-      const x = padding + index * xStep;
-      const y = height - padding - ((event.count / maxValue) * (height - 2 * padding));
-      return { x, y, event };
-    });
-    
-    return (
-      <div className="bg-gradient-to-br from-gray-50 to-white p-8 rounded-2xl shadow-lg border border-gray-100">
-        <div className="overflow-x-auto">
-          <svg width={width} height={height} className="w-full h-auto min-w-[800px]">
-            <defs>
-              <filter id="dropShadow">
-                <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.3"/>
-              </filter>
-              <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#3B82F6"/>
-                <stop offset="50%" stopColor="#8B5CF6"/>
-                <stop offset="100%" stopColor="#EC4899"/>
-              </linearGradient>
-            </defs>
-            
-            {/* Grid lines */}
-            {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => (
-              <g key={index}>
-                <line
-                  x1={padding}
-                  y1={height - padding - ratio * (height - 2 * padding)}
-                  x2={width - padding}
-                  y2={height - padding - ratio * (height - 2 * padding)}
-                  stroke="#E5E7EB"
-                  strokeWidth="1"
-                  strokeDasharray="5,5"
-                />
-                <text
-                  x={padding - 15}
-                  y={height - padding - ratio * (height - 2 * padding) + 5}
-                  textAnchor="end"
-                  className="text-sm fill-gray-500 font-medium"
-                >
-                  {Math.round(ratio * maxValue)}
-                </text>
-              </g>
-            ))}
-            
-            {/* Line */}
-            <path
-              d={`M ${points.map(p => `${p.x} ${p.y}`).join(' L ')}`}
-              fill="none"
-              stroke="url(#lineGradient)"
-              strokeWidth="4"
-              className="drop-shadow-sm"
-              filter="url(#dropShadow)"
-            />
-            
-            {/* Data points */}
-            {points.map((point, index) => (
-              <g key={index}>
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="10"
-                  fill="white"
-                  stroke="#3B82F6"
-                  strokeWidth="4"
-                  className="cursor-pointer hover:r-12 transition-all drop-shadow-lg"
-                  onClick={() => router.push(`/certificates?event=${encodeURIComponent(point.event.eventName)}`)}
-                />
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="4"
-                  fill="#3B82F6"
-                />
-                <text
-                  x={point.x}
-                  y={point.y - 25}
-                  textAnchor="middle"
-                  className="text-sm font-bold fill-blue-600"
-                >
-                  {point.event.count}
-                </text>
-              </g>
-            ))}
-            
-            {/* X-axis labels */}
-            {points.map((point, index) => (
-              <text
-                key={index}
-                x={point.x}
-                y={height - padding + 25}
-                textAnchor="middle"
-                className="text-sm fill-gray-600 font-medium"
-              >
-                {point.event.eventName.length > 12 ? point.event.eventName.substring(0, 12) + '...' : point.event.eventName}
-              </text>
-            ))}
-            
-            {/* Axis lines */}
-            <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#374151" strokeWidth="2"/>
-            <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="#374151" strokeWidth="2"/>
-          </svg>
         </div>
         
         {/* Chart Footer */}
@@ -768,8 +572,6 @@ export default function Statistics() {
                   <option value="pie">🥧 Pie Chart (Proportional)</option>
                   <option value="histogram">📈 Histogram (Flexible Grid)</option>
                   <option value="donut">🍩 Donut Chart (Central Stats)</option>
-                  <option value="area">📉 Area Chart (Trend Analysis)</option>
-                  <option value="line">📈 Line Chart (Performance)</option>
                 </select>
               </div>
             </div>
@@ -815,24 +617,18 @@ export default function Statistics() {
                     {chartType === 'pie' && 'Event Distribution Analysis'}
                     {chartType === 'histogram' && 'Event Comparison Chart'}
                     {chartType === 'donut' && 'Event Distribution (Donut View)'}
-                    {chartType === 'area' && 'Event Participation Trend'}
-                    {chartType === 'line' && 'Event Performance Tracking'}
                   </h3>
                   <p className="text-gray-600 text-lg">
                     {chartType === 'bar' && 'Interactive column chart showing participation levels across all events'}
                     {chartType === 'pie' && 'Proportional view of event participation with detailed breakdown'}
                     {chartType === 'histogram' && 'Flexible grid layout comparing event participation levels'}
                     {chartType === 'donut' && 'Circular visualization with central summary statistics'}
-                    {chartType === 'area' && 'Trend analysis showing participation growth patterns'}
-                    {chartType === 'line' && 'Connected data points highlighting event performance'}
                   </p>
                 </div>
                 {chartType === 'bar' && renderBarChart()}
                 {chartType === 'pie' && renderPieChart()}
                 {chartType === 'histogram' && renderHistogram()}
                 {chartType === 'donut' && renderDonutChart()}
-                {chartType === 'area' && renderAreaChart()}
-                {chartType === 'line' && renderLineChart()}
               </div>
 
               {/* Achievement/Role Distribution */}
@@ -893,6 +689,25 @@ export default function Statistics() {
           )}
         </div>
       </div>
+      
+      {/* Tooltip */}
+      {tooltip.show && (
+        <div
+          className="fixed z-50 bg-gray-900 text-white px-3 py-2 rounded-lg shadow-lg pointer-events-none transition-opacity duration-200"
+          style={{
+            left: `${tooltip.x}px`,
+            top: `${tooltip.y}px`,
+            transform: 'translate(-50%, -100%)'
+          }}
+        >
+          <div className="text-sm font-semibold">{tooltip.eventName}</div>
+          <div className="text-xs opacity-90">
+            {tooltip.content} • {tooltip.percentage.toFixed(1)}%
+          </div>
+          {/* Tooltip arrow */}
+          <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+        </div>
+      )}
     </div>
   );
 }
