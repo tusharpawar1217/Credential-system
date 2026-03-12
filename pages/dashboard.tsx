@@ -27,6 +27,7 @@ export default function Dashboard() {
     'Cultural Coordinator',
     'Sports Coordinator',
     'Marketing Head',
+    'Marketing Coordinator',
     'Team Lead',
     'Assistant Coordinator',
     'Administration Coordinator',
