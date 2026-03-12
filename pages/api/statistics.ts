@@ -77,7 +77,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       totalCertificates,
       allEvents,
       eventStats: eventStats.map(item => ({
-        eventName: item._id,
+        eventName: type === 'organizers' && !item._id.startsWith('Organizer -') 
+          ? `Organizer - ${item._id}` 
+          : item._id,
         count: item.count
       })),
       gradeStats: gradeStats.map(item => ({
