@@ -17,10 +17,10 @@ export default function Dashboard() {
   // Predefined organizer roles
   const organizerRoles = [
     'Tech Lead',
-    'Core Lead', 
+    'Core Team Coordinator', 
     'Faculty Coordinator',
     'Volunteer',
-    'Coordinator',
+    'Course Coordinator',
     'Class Coordinator',
     'Event Coordinator',
     'Technical Head',
@@ -28,7 +28,10 @@ export default function Dashboard() {
     'Sports Coordinator',
     'Marketing Head',
     'Team Lead',
-    'Assistant Coordinator'
+    'Assistant Coordinator',
+    'Administration Coordinator',
+    'Administration Team Lead',
+    'Administration Assistant'
   ];
   const [activeTab, setActiveTab] = useState<'participants' | 'organizers'>('participants');
   const [participantSubTab, setParticipantSubTab] = useState<'single' | 'bulk'>('single');
