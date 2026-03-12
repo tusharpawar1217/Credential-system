@@ -7,13 +7,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const { eventName, startDate, endDate } = req.query;
+    const { eventName, startDate, endDate, type = 'participants' } = req.query;
     
     const client = await clientPromise;
     const db = client.db('dot-certificates');
     
     // Build filter query
     const filter: any = {};
+    
+    // Filter by certificate type (participants vs organizers)
+    if (type === 'organizers') {
+      filter.isOrganizer = true;
+    } else {
+      filter.isOrganizer = { $ne: true }; // Participants (not organizers)
+    }
     
     if (eventName && eventName !== 'all') {
       filter.eventName = eventName;
@@ -33,7 +40,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const totalCertificates = await db.collection('certificates').countDocuments(filter);
     
     // Get all unique event names for filter dropdown
-    const allEvents = await db.collection('certificates').distinct('eventName');
+    const allEvents = await db.collection('certificates').distinct('eventName', filter);
     
     // Get certificates by event
     const eventStats = await db.collection('certificates').aggregate([
@@ -49,7 +56,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
     ]).toArray();
     
-    // Get certificates by grade
+    // Get certificates by grade/role
     const gradeStats = await db.collection('certificates').aggregate([
       { $match: filter },
       {
@@ -63,21 +70,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
     ]).toArray();
     
-    // Get date range statistics
-    const dateStats = await db.collection('certificates').aggregate([
-      { $match: filter },
-      {
-        $group: {
-          _id: '$issueDate',
-          count: { $sum: 1 }
-        }
-      },
-      {
-        $sort: { _id: 1 }
-      }
-    ]).toArray();
-
-    res.status(200).json({
+    let response: any = {
       totalCertificates,
       allEvents,
       eventStats: eventStats.map(item => ({
@@ -87,12 +80,55 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       gradeStats: gradeStats.map(item => ({
         grade: item._id,
         count: item.count
-      })),
-      dateStats: dateStats.map(item => ({
-        date: item._id,
-        count: item.count
       }))
-    });
+    };
+
+    // Add organizer-specific statistics
+    if (type === 'organizers') {
+      // Get organizer certificates count
+      const organizerFilter = { isOrganizer: true };
+      const totalOrganizerCertificates = await db.collection('certificates').countDocuments(organizerFilter);
+      
+      // Get organizer role statistics
+      const organizerRoleStats = await db.collection('certificates').aggregate([
+        { $match: organizerFilter },
+        {
+          $group: {
+            _id: '$grade', // Role is stored in grade field for organizers
+            count: { $sum: 1 }
+          }
+        },
+        {
+          $sort: { count: -1 }
+        }
+      ]).toArray();
+
+      // Get organizer category statistics
+      const organizerCategoryStats = await db.collection('certificates').aggregate([
+        { $match: organizerFilter },
+        {
+          $group: {
+            _id: '$category',
+            count: { $sum: 1 }
+          }
+        },
+        {
+          $sort: { count: -1 }
+        }
+      ]).toArray();
+
+      response.totalOrganizerCertificates = totalOrganizerCertificates;
+      response.organizerRoleStats = organizerRoleStats.map(item => ({
+        role: item._id,
+        count: item.count
+      }));
+      response.organizerCategoryStats = organizerCategoryStats.map(item => ({
+        category: item._id,
+        count: item.count
+      }));
+    }
+
+    res.status(200).json(response);
   } catch (error: any) {
     console.error('Statistics error:', error);
     res.status(500).json({ error: 'Failed to fetch statistics' });

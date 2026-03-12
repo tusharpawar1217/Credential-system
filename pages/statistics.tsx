@@ -7,6 +7,10 @@ interface Statistics {
   allEvents: string[];
   eventStats: { eventName: string; count: number }[];
   gradeStats: { grade: string; count: number }[];
+  // Organizer-specific stats
+  totalOrganizerCertificates: number;
+  organizerRoleStats: { role: string; count: number }[];
+  organizerCategoryStats: { category: string; count: number }[];
 }
 
 type ChartType = 'bar' | 'pie' | 'histogram';
@@ -19,6 +23,7 @@ export default function Statistics() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [chartType, setChartType] = useState<ChartType>('bar');
+  const [activeTab, setActiveTab] = useState<'participants' | 'organizers'>('participants');
 
   const fetchStatistics = () => {
     setLoading(true);
@@ -26,6 +31,7 @@ export default function Statistics() {
     if (selectedEvent !== 'all') params.append('eventName', selectedEvent);
     if (startDate) params.append('startDate', startDate);
     if (endDate) params.append('endDate', endDate);
+    params.append('type', activeTab); // Add tab type to API call
 
     fetch(`/api/statistics?${params.toString()}`)
       .then(res => res.json())
@@ -41,7 +47,7 @@ export default function Statistics() {
 
   useEffect(() => {
     fetchStatistics();
-  }, []);
+  }, [activeTab]); // Refetch when tab changes
 
   const handleApplyFilters = () => {
     fetchStatistics();
@@ -201,8 +207,40 @@ export default function Statistics() {
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-          <h2 className="text-3xl font-bold text-gray-800 mb-2">Event Statistics</h2>
-          <p className="text-gray-600 mb-6">Real-time participation data across all DOT events</p>
+          <h2 className="text-3xl font-bold text-gray-800 mb-2">Certificate Statistics</h2>
+          <p className="text-gray-600 mb-6">Real-time data across all DOT certificates</p>
+
+          {/* Tab Switcher */}
+          <div className="flex items-center justify-center mb-6">
+            <div className="inline-flex bg-gray-100 rounded-xl p-1">
+              <button
+                onClick={() => setActiveTab('participants')}
+                className={`px-6 py-3 rounded-lg font-semibold transition-all ${
+                  activeTab === 'participants'
+                    ? 'bg-white text-teal-600 shadow-md'
+                    : 'text-gray-600 hover:text-gray-800'
+                }`}
+              >
+                <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Participant Statistics
+              </button>
+              <button
+                onClick={() => setActiveTab('organizers')}
+                className={`px-6 py-3 rounded-lg font-semibold transition-all ${
+                  activeTab === 'organizers'
+                    ? 'bg-white text-purple-600 shadow-md'
+                    : 'text-gray-600 hover:text-gray-800'
+                }`}
+              >
+                <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                Organizer Statistics
+              </button>
+            </div>
+          </div>
 
           {/* Filters */}
           <div className="bg-gray-50 rounded-xl p-6 mb-6">
@@ -284,9 +322,13 @@ export default function Statistics() {
           ) : (
             <>
               {/* Total Certificates */}
-              <div className="bg-gradient-to-r from-teal-500 to-green-500 rounded-xl p-6 mb-8 text-white text-center">
-                <p className="text-lg font-medium mb-2">Total Certificates Issued</p>
-                <p className="text-5xl font-bold">{stats.totalCertificates}</p>
+              <div className={`${activeTab === 'participants' ? 'bg-gradient-to-r from-teal-500 to-green-500' : 'bg-gradient-to-r from-purple-500 to-pink-500'} rounded-xl p-6 mb-8 text-white text-center`}>
+                <p className="text-lg font-medium mb-2">
+                  {activeTab === 'participants' ? 'Total Participant Certificates Issued' : 'Total Organizer Certificates Issued'}
+                </p>
+                <p className="text-5xl font-bold">
+                  {activeTab === 'participants' ? stats.totalCertificates : stats.totalOrganizerCertificates || 0}
+                </p>
               </div>
 
               {/* Chart Display */}
@@ -302,22 +344,53 @@ export default function Statistics() {
                 {chartType === 'histogram' && renderHistogram()}
               </div>
 
-              {/* Achievement Distribution */}
-              {stats.gradeStats.length > 0 && (
+              {/* Achievement/Role Distribution */}
+              {((activeTab === 'participants' && stats.gradeStats.length > 0) || 
+                (activeTab === 'organizers' && stats.organizerRoleStats && stats.organizerRoleStats.length > 0)) && (
                 <div>
-                  <h3 className="text-2xl font-bold text-gray-800 mb-6">Achievement Distribution</h3>
+                  <h3 className="text-2xl font-bold text-gray-800 mb-6">
+                    {activeTab === 'participants' ? 'Achievement Distribution' : 'Organizer Role Distribution'}
+                  </h3>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {stats.gradeStats.map((grade, index) => {
+                    {(activeTab === 'participants' ? stats.gradeStats : stats.organizerRoleStats || []).map((item, index) => {
                       const colors = ['from-yellow-400 to-orange-500', 'from-blue-400 to-indigo-500', 'from-green-400 to-teal-500', 'from-purple-400 to-pink-500'];
                       const color = colors[index % colors.length];
+                      const totalCount = activeTab === 'participants' ? stats.totalCertificates : stats.totalOrganizerCertificates || 0;
                       return (
                         <div key={index} className="bg-white rounded-xl p-6 shadow-lg hover:shadow-2xl transition-shadow border border-gray-100">
                           <div className={`w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br ${color} flex items-center justify-center text-white font-bold text-2xl`}>
-                            {grade.count}
+                            {item.count}
                           </div>
-                          <p className="text-center font-semibold text-gray-800">{grade.grade}</p>
+                          <p className="text-center font-semibold text-gray-800">
+                            {activeTab === 'participants' ? (item as any).grade : (item as any).role}
+                          </p>
                           <p className="text-center text-sm text-gray-500 mt-1">
-                            {((grade.count / stats.totalCertificates) * 100).toFixed(1)}%
+                            {totalCount > 0 ? ((item.count / totalCount) * 100).toFixed(1) : '0.0'}%
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Organizer Category Distribution (only for organizers tab) */}
+              {activeTab === 'organizers' && stats.organizerCategoryStats && stats.organizerCategoryStats.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="text-2xl font-bold text-gray-800 mb-6">Category Distribution</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {stats.organizerCategoryStats.map((category, index) => {
+                      const colors = ['from-teal-400 to-green-500', 'from-red-400 to-pink-500', 'from-blue-400 to-indigo-500', 'from-purple-400 to-pink-500'];
+                      const color = colors[index % colors.length];
+                      const totalCount = stats.totalOrganizerCertificates || 0;
+                      return (
+                        <div key={index} className="bg-white rounded-xl p-6 shadow-lg hover:shadow-2xl transition-shadow border border-gray-100">
+                          <div className={`w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br ${color} flex items-center justify-center text-white font-bold text-2xl`}>
+                            {category.count}
+                          </div>
+                          <p className="text-center font-semibold text-gray-800">{category.category}</p>
+                          <p className="text-center text-sm text-gray-500 mt-1">
+                            {totalCount > 0 ? ((category.count / totalCount) * 100).toFixed(1) : '0.0'}%
                           </p>
                         </div>
                       );
