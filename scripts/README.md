@@ -51,3 +51,37 @@ Run this script when:
 ### Note
 
 This is a one-time migration script. New certificates will automatically use normalized values.
+
+## Fix Organizer Flags
+
+Fixes organizer certificates that are missing the `isOrganizer` flag in the database.
+
+This script identifies organizer certificates by:
+- Event names starting with "Organizer -"
+- Specific event names like "Hackathon", "Esports", "Tech Quiz", "Tech Debate"
+- Organizer role names in the grade field
+
+### Usage
+
+```bash
+node scripts/fix-organizer-flags.js
+```
+
+The script will:
+1. Connect to your MongoDB database
+2. Find certificates that should be organizer certificates
+3. Add the `isOrganizer: true` flag
+4. Update event names to include "Organizer -" prefix if missing
+5. Display a summary of changes
+
+### When to Use
+
+Run this script when:
+- Organizer certificates appear in participant statistics
+- You notice missing organizer data in statistics
+- After importing old organizer data without proper flags
+- When organizer/participant separation is not working correctly
+
+### Note
+
+This is a one-time migration script to fix existing data. New organizer certificates will automatically have the correct flags.
