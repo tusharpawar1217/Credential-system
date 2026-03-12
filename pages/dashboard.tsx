@@ -14,6 +14,7 @@ export default function Dashboard() {
   const [singleEntry, setSingleEntry] = useState({ name: '', email: '', grade: '' });
   const [organizerEntry, setOrganizerEntry] = useState({ name: '', email: '', role: '' });
   const [activeTab, setActiveTab] = useState<'single' | 'bulk' | 'organizer'>('single');
+  const [organizerSubTab, setOrganizerSubTab] = useState<'single' | 'bulk'>('single');
   const router = useRouter();
 
   const handleLogout = () => {
@@ -108,6 +109,37 @@ export default function Dashboard() {
       setMessage('Organizer certificate generated and emailed successfully!');
       setLastCredential({ id: data.credentialId, url: `/verify/${data.credentialId}` });
       setOrganizerEntry({ name: '', email: '', role: '' });
+    } catch (err: any) {
+      setMessage(`Error: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOrganizerBulkUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!file || !category) return;
+
+    setLoading(true);
+    setMessage('');
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('category', category);
+
+    try {
+      const res = await fetch('/api/certificates/organizer-bulk', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error);
+
+      setMessage(`Success! ${data.count} organizer certificates generated and emailed.`);
+      setFile(null);
+      setLastCredential(null);
     } catch (err: any) {
       setMessage(`Error: ${err.message}`);
     } finally {
@@ -526,81 +558,194 @@ export default function Dashboard() {
                 <p className="text-gray-600">For coordinators, volunteers, and organizing team members</p>
               </div>
 
-              <form onSubmit={handleOrganizerSubmit} className="space-y-6">
-                <div>
-                  <label className="block text-gray-700 font-semibold mb-2">Event Category</label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value as 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING')}
-                    className="input-field"
-                    required
+              {/* Organizer Sub-tabs */}
+              <div className="flex items-center justify-center mb-8">
+                <div className="inline-flex bg-gray-100 rounded-xl p-1">
+                  <button
+                    onClick={() => setOrganizerSubTab('single')}
+                    className={`px-6 py-3 rounded-lg font-semibold transition-all ${
+                      organizerSubTab === 'single'
+                        ? 'bg-white text-purple-600 shadow-md'
+                        : 'text-gray-600 hover:text-gray-800'
+                    }`}
                   >
-                    <option value="TECHNICAL">Technical</option>
-                    <option value="CULTURAL">Cultural</option>
-                    <option value="SPORTS">Sports</option>
-                    <option value="MARKETING">Marketing</option>
-                  </select>
+                    <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    Single Certificate
+                  </button>
+                  <button
+                    onClick={() => setOrganizerSubTab('bulk')}
+                    className={`px-6 py-3 rounded-lg font-semibold transition-all ${
+                      organizerSubTab === 'bulk'
+                        ? 'bg-white text-purple-600 shadow-md'
+                        : 'text-gray-600 hover:text-gray-800'
+                    }`}
+                  >
+                    <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    Bulk Upload
+                  </button>
                 </div>
+              </div>
 
-                <div>
-                  <label className="block text-gray-700 font-semibold mb-2">Organizer Name</label>
-                  <input
-                    type="text"
-                    value={organizerEntry.name}
-                    onChange={(e) => setOrganizerEntry({ ...organizerEntry, name: e.target.value })}
-                    className="input-field"
-                    placeholder="e.g., John Doe"
-                    required
-                  />
-                </div>
+              {/* Single Organizer Form */}
+              {organizerSubTab === 'single' && (
+                <form onSubmit={handleOrganizerSubmit} className="space-y-6">
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Event Category</label>
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value as 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING')}
+                      className="input-field"
+                      required
+                    >
+                      <option value="TECHNICAL">Technical</option>
+                      <option value="CULTURAL">Cultural</option>
+                      <option value="SPORTS">Sports</option>
+                      <option value="MARKETING">Marketing</option>
+                    </select>
+                  </div>
 
-                <div>
-                  <label className="block text-gray-700 font-semibold mb-2">Email Address</label>
-                  <input
-                    type="email"
-                    value={organizerEntry.email}
-                    onChange={(e) => setOrganizerEntry({ ...organizerEntry, email: e.target.value })}
-                    className="input-field"
-                    placeholder="e.g., john@example.com"
-                    required
-                  />
-                </div>
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Organizer Name</label>
+                    <input
+                      type="text"
+                      value={organizerEntry.name}
+                      onChange={(e) => setOrganizerEntry({ ...organizerEntry, name: e.target.value })}
+                      className="input-field"
+                      placeholder="e.g., John Doe"
+                      required
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-gray-700 font-semibold mb-2">Role/Position</label>
-                  <input
-                    type="text"
-                    value={organizerEntry.role}
-                    onChange={(e) => setOrganizerEntry({ ...organizerEntry, role: e.target.value })}
-                    className="input-field"
-                    placeholder="e.g., Event Coordinator, Volunteer, Team Lead"
-                    required
-                  />
-                  <p className="text-xs text-gray-500 mt-2">
-                    Examples: Event Coordinator, Volunteer, Team Lead, Technical Head, Cultural Coordinator
-                  </p>
-                </div>
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Email Address</label>
+                    <input
+                      type="email"
+                      value={organizerEntry.email}
+                      onChange={(e) => setOrganizerEntry({ ...organizerEntry, email: e.target.value })}
+                      className="input-field"
+                      placeholder="e.g., john@example.com"
+                      required
+                    />
+                  </div>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {loading ? (
-                    <>
-                      <div className="spinner mr-2 inline-block"></div>
-                      Generating Certificate...
-                    </>
-                  ) : (
-                    <>
-                      <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                      </svg>
-                      Generate & Email Certificate
-                    </>
-                  )}
-                </button>
-              </form>
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Role/Position</label>
+                    <input
+                      type="text"
+                      value={organizerEntry.role}
+                      onChange={(e) => setOrganizerEntry({ ...organizerEntry, role: e.target.value })}
+                      className="input-field"
+                      placeholder="e.g., Event Coordinator, Volunteer, Team Lead"
+                      required
+                    />
+                    <p className="text-xs text-gray-500 mt-2">
+                      Examples: Event Coordinator, Volunteer, Team Lead, Technical Head, Cultural Coordinator
+                    </p>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {loading ? (
+                      <>
+                        <div className="spinner mr-2 inline-block"></div>
+                        Generating Certificate...
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                        </svg>
+                        Generate & Email Certificate
+                      </>
+                    )}
+                  </button>
+                </form>
+              )}
+
+              {/* Bulk Organizer Upload Form */}
+              {organizerSubTab === 'bulk' && (
+                <form onSubmit={handleOrganizerBulkUpload} className="space-y-6">
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Event Category</label>
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value as 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING')}
+                      className="input-field"
+                      required
+                    >
+                      <option value="TECHNICAL">Technical</option>
+                      <option value="CULTURAL">Cultural</option>
+                      <option value="SPORTS">Sports</option>
+                      <option value="MARKETING">Marketing</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">CSV or Excel File</label>
+                    <div className="relative">
+                      <input
+                        type="file"
+                        accept=".csv,.xlsx,.xls"
+                        onChange={(e) => setFile(e.target.files?.[0] || null)}
+                        className="hidden"
+                        id="organizer-csv-upload"
+                        required
+                      />
+                      <label
+                        htmlFor="organizer-csv-upload"
+                        className="flex items-center justify-center w-full px-6 py-8 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-purple-500 hover:bg-purple-50 transition-all"
+                      >
+                        <div className="text-center">
+                          <svg className="w-12 h-12 mx-auto text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                          </svg>
+                          {file ? (
+                            <p className="text-purple-600 font-semibold">{file.name}</p>
+                          ) : (
+                            <>
+                              <p className="text-gray-600 font-medium">Click to upload CSV or Excel file</p>
+                              <p className="text-sm text-gray-500 mt-1">or drag and drop</p>
+                            </>
+                          )}
+                        </div>
+                      </label>
+                    </div>
+                    <div className="mt-3 p-4 bg-purple-50 rounded-lg">
+                      <p className="text-sm font-semibold text-purple-800 mb-2">File Format:</p>
+                      <p className="text-sm text-purple-700 font-mono">Name, Email, Role</p>
+                      <p className="text-xs text-purple-600 mt-2">Example: John Doe, john@example.com, Event Coordinator</p>
+                      <p className="text-xs text-purple-600 mt-1">Supported: CSV, Excel (.xlsx, .xls)</p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {loading ? (
+                      <>
+                        <div className="spinner mr-2 inline-block"></div>
+                        Processing Certificates...
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        Generate All Organizer Certificates
+                      </>
+                    )}
+                  </button>
+                </form>
+              )}
             </div>
           )}
         </div>
