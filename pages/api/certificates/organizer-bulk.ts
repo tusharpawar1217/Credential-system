@@ -86,10 +86,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     let processedCount = 0;
 
     for (const row of data as any[]) {
-      const { Name, Email, Role, 'Role/Position': RolePosition } = row;
+      const { Name, Email, Role, 'Role/Position': RolePosition, EventName, 'Event Name': EventNameAlt } = row;
       
       // Support both "Role" and "Role/Position" column names
       const role = Role || RolePosition;
+      // Support both "EventName" and "Event Name" column names
+      const eventName = EventName || EventNameAlt;
       
       if (!Name || !Email || !role) {
         console.log(`⚠️  Skipping invalid row: ${JSON.stringify(row)}`);
@@ -100,9 +102,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const cleanName = cleanText(Name);
       const cleanEmail = cleanText(Email);
       const cleanRole = cleanText(role);
+      const cleanEventName = eventName ? cleanText(eventName) : undefined;
 
       processedCount++;
-      console.log(`\n🔄 Processing ${processedCount}/${data.length}: ${cleanName} - ${cleanRole}`);
+      console.log(`\n🔄 Processing ${processedCount}/${data.length}: ${cleanName} - ${cleanRole}${cleanEventName ? ` (${cleanEventName})` : ''}`);
 
       const credentialId = generateCredentialId();
       const issueDate = getCertificateDate();
@@ -113,7 +116,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         cleanRole,
         credentialId,
         issueDate,
-        category as 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING'
+        category as 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING',
+        cleanEventName
       );
 
       console.log(`☁️  Uploading to storage...`);
@@ -122,14 +126,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         `${credentialId}_${cleanName.replace(/\s+/g, '_')}.pdf`
       );
 
+      const eventDisplayName = cleanEventName || `Organizer - ${cleanRole}`;
       console.log(`📧 Sending email to ${cleanEmail}...`);
-      await sendCertificateEmail(cleanEmail, cleanName, `Organizer - ${cleanRole}`, storageUrl, credentialId);
+      await sendCertificateEmail(cleanEmail, cleanName, eventDisplayName, storageUrl, credentialId);
 
       certificates.push({
         name: cleanName,
         email: cleanEmail,
         grade: cleanRole,
-        eventName: `Organizer - ${cleanRole}`,
+        eventName: eventDisplayName,
         certificateType: 'APPRECIATION',
         category,
         isOrganizer: true,

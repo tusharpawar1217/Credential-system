@@ -12,7 +12,7 @@ export default function Dashboard() {
   const [message, setMessage] = useState('');
   const [lastCredential, setLastCredential] = useState<{id: string, url: string} | null>(null);
   const [singleEntry, setSingleEntry] = useState({ name: '', email: '', grade: '' });
-  const [organizerEntry, setOrganizerEntry] = useState({ name: '', email: '', role: '' });
+  const [organizerEntry, setOrganizerEntry] = useState({ name: '', email: '', role: '', eventName: '' });
   const [activeTab, setActiveTab] = useState<'single' | 'bulk' | 'organizer'>('single');
   const [organizerSubTab, setOrganizerSubTab] = useState<'single' | 'bulk'>('single');
   const router = useRouter();
@@ -108,7 +108,7 @@ export default function Dashboard() {
 
       setMessage('Organizer certificate generated and emailed successfully!');
       setLastCredential({ id: data.credentialId, url: `/verify/${data.credentialId}` });
-      setOrganizerEntry({ name: '', email: '', role: '' });
+      setOrganizerEntry({ name: '', email: '', role: '', eventName: '' });
     } catch (err: any) {
       setMessage(`Error: ${err.message}`);
     } finally {
@@ -647,6 +647,20 @@ export default function Dashboard() {
                     </p>
                   </div>
 
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Event Name (Optional)</label>
+                    <input
+                      type="text"
+                      value={organizerEntry.eventName}
+                      onChange={(e) => setOrganizerEntry({ ...organizerEntry, eventName: e.target.value })}
+                      className="input-field"
+                      placeholder="e.g., Web Development Competition, Coding Contest"
+                    />
+                    <p className="text-xs text-gray-500 mt-2">
+                      Leave empty to use default category event (e.g., NEXUX TANTRA 2K26 Tech Event)
+                    </p>
+                  </div>
+
                   <button
                     type="submit"
                     disabled={loading}
@@ -719,8 +733,9 @@ export default function Dashboard() {
                     </div>
                     <div className="mt-3 p-4 bg-purple-50 rounded-lg">
                       <p className="text-sm font-semibold text-purple-800 mb-2">File Format:</p>
-                      <p className="text-sm text-purple-700 font-mono">Name, Email, Role</p>
-                      <p className="text-xs text-purple-600 mt-2">Example: John Doe, john@example.com, Event Coordinator</p>
+                      <p className="text-sm text-purple-700 font-mono">Name, Email, Role, EventName (optional)</p>
+                      <p className="text-xs text-purple-600 mt-2">Example: John Doe, john@example.com, Event Coordinator, Web Development Competition</p>
+                      <p className="text-xs text-purple-600 mt-1">EventName column is optional - leave empty for default category events</p>
                       <p className="text-xs text-purple-600 mt-1">Supported: CSV, Excel (.xlsx, .xls)</p>
                     </div>
                   </div>

@@ -24,7 +24,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const { name, email, role, category } = req.body;
+    const { name, email, role, category, eventName } = req.body;
 
     if (!name || !email || !role || !category) {
       return res.status(400).json({ error: 'Missing required fields' });
@@ -34,6 +34,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const cleanName = cleanText(name);
     const cleanEmail = cleanText(email);
     const cleanRole = cleanText(role);
+    const cleanEventName = eventName ? cleanText(eventName) : undefined;
 
     const credentialId = generateCredentialId();
     const issueDate = getCertificateDate();
@@ -43,7 +44,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       cleanRole,
       credentialId,
       issueDate,
-      category
+      category,
+      cleanEventName
     );
 
     const storageUrl = await uploadToStorage(
@@ -51,7 +53,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       `${credentialId}_${cleanName.replace(/\s+/g, '_')}.pdf`
     );
 
-    await sendCertificateEmail(cleanEmail, cleanName, `Organizer - ${cleanRole}`, storageUrl, credentialId);
+    const eventDisplayName = cleanEventName || `Organizer - ${cleanRole}`;
+    await sendCertificateEmail(cleanEmail, cleanName, eventDisplayName, storageUrl, credentialId);
 
     const client = await clientPromise;
     const db = client.db('dot-certificates');
@@ -60,7 +63,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       name: cleanName,
       email: cleanEmail,
       grade: cleanRole,
-      eventName: `Organizer - ${cleanRole}`,
+      eventName: eventDisplayName,
       certificateType: 'APPRECIATION',
       category,
       isOrganizer: true,

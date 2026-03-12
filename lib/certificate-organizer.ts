@@ -8,7 +8,8 @@ export async function generateOrganizerCertificatePDF(
   role: string,
   credentialId: string,
   issueDate: string,
-  category: 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING' = 'TECHNICAL'
+  category: 'TECHNICAL' | 'CULTURAL' | 'SPORTS' | 'MARKETING' = 'TECHNICAL',
+  eventName?: string
 ): Promise<Buffer> {
   const pdfDoc = await PDFDocument.create();
   const page = pdfDoc.addPage([842, 595]); // A4 landscape
@@ -260,10 +261,21 @@ export async function generateOrganizerCertificatePDF(
     color: rgb(0.2, 0.2, 0.2),
   });
   
-  // Line 2
-  const line2Part1 = `organizing the `;
-  const line2Highlight = categoryEventMap[category];
-  const line2Part2 = `', held by the Department`;
+  // Line 2 - Include event name if provided, otherwise use category event
+  let line2Part1, line2Highlight, line2Part2;
+  
+  if (eventName) {
+    // Custom event name provided
+    line2Part1 = `organizing the `;
+    line2Highlight = eventName;
+    line2Part2 = ` event in the ${category.toLowerCase()} category, held by the Department`;
+  } else {
+    // Default category event
+    line2Part1 = `organizing the `;
+    line2Highlight = categoryEventMap[category];
+    line2Part2 = `', held by the Department`;
+  }
+  
   const line2Part1Width = timesRoman.widthOfTextAtSize(line2Part1, descSize);
   const line2HighlightWidth = timesRomanBold.widthOfTextAtSize(line2Highlight, descSize);
   const line2Part2Width = timesRoman.widthOfTextAtSize(line2Part2, descSize);
