@@ -13,7 +13,25 @@ export default function Dashboard() {
   const [lastCredential, setLastCredential] = useState<{id: string, url: string} | null>(null);
   const [singleEntry, setSingleEntry] = useState({ name: '', email: '', grade: '' });
   const [organizerEntry, setOrganizerEntry] = useState({ name: '', email: '', role: '', eventName: '' });
-  const [activeTab, setActiveTab] = useState<'single' | 'bulk' | 'organizer'>('single');
+
+  // Predefined organizer roles
+  const organizerRoles = [
+    'Tech Lead',
+    'Core Lead', 
+    'Faculty Coordinator',
+    'Volunteer',
+    'Coordinator',
+    'Class Coordinator',
+    'Event Coordinator',
+    'Technical Head',
+    'Cultural Coordinator',
+    'Sports Coordinator',
+    'Marketing Head',
+    'Team Lead',
+    'Assistant Coordinator'
+  ];
+  const [activeTab, setActiveTab] = useState<'participants' | 'organizers'>('participants');
+  const [participantSubTab, setParticipantSubTab] = useState<'single' | 'bulk'>('single');
   const [organizerSubTab, setOrganizerSubTab] = useState<'single' | 'bulk'>('single');
   const router = useRouter();
 
@@ -262,49 +280,81 @@ export default function Dashboard() {
           <div className="flex items-center justify-center mb-8">
             <div className="inline-flex bg-gray-100 rounded-xl p-1">
               <button
-                onClick={() => setActiveTab('single')}
+                onClick={() => setActiveTab('participants')}
                 className={`px-6 py-3 rounded-lg font-semibold transition-all ${
-                  activeTab === 'single'
+                  activeTab === 'participants'
                     ? 'bg-white text-teal-600 shadow-md'
                     : 'text-gray-600 hover:text-gray-800'
                 }`}
               >
                 <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Single Certificate
+                Participant Certificates
               </button>
               <button
-                onClick={() => setActiveTab('bulk')}
+                onClick={() => setActiveTab('organizers')}
                 className={`px-6 py-3 rounded-lg font-semibold transition-all ${
-                  activeTab === 'bulk'
-                    ? 'bg-white text-teal-600 shadow-md'
-                    : 'text-gray-600 hover:text-gray-800'
-                }`}
-              >
-                <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-                Bulk Upload
-              </button>
-              <button
-                onClick={() => setActiveTab('organizer')}
-                className={`px-6 py-3 rounded-lg font-semibold transition-all ${
-                  activeTab === 'organizer'
-                    ? 'bg-white text-teal-600 shadow-md'
+                  activeTab === 'organizers'
+                    ? 'bg-white text-purple-600 shadow-md'
                     : 'text-gray-600 hover:text-gray-800'
                 }`}
               >
                 <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
-                Organizer
+                Organizer Certificates
               </button>
             </div>
           </div>
 
-          {/* Single Entry Form */}
-          {activeTab === 'single' && (
+          {/* Participant Certificates */}
+          {activeTab === 'participants' && (
+            <div className="max-w-2xl mx-auto animate-fade-in">
+              <div className="text-center mb-8">
+                <div className="inline-block bg-gradient-to-br from-teal-100 to-green-100 p-4 rounded-full mb-4">
+                  <svg className="w-12 h-12 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <h2 className="text-2xl font-bold text-gray-800 mb-2">Participant Certificates</h2>
+                <p className="text-gray-600">Generate certificates for event participants and winners</p>
+              </div>
+
+              {/* Participant Sub-tabs */}
+              <div className="flex items-center justify-center mb-8">
+                <div className="inline-flex bg-gray-100 rounded-xl p-1">
+                  <button
+                    onClick={() => setParticipantSubTab('single')}
+                    className={`px-6 py-3 rounded-lg font-semibold transition-all ${
+                      participantSubTab === 'single'
+                        ? 'bg-white text-teal-600 shadow-md'
+                        : 'text-gray-600 hover:text-gray-800'
+                    }`}
+                  >
+                    <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    Single Certificate
+                  </button>
+                  <button
+                    onClick={() => setParticipantSubTab('bulk')}
+                    className={`px-6 py-3 rounded-lg font-semibold transition-all ${
+                      participantSubTab === 'bulk'
+                        ? 'bg-white text-teal-600 shadow-md'
+                        : 'text-gray-600 hover:text-gray-800'
+                    }`}
+                  >
+                    <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    Bulk Upload
+                  </button>
+                </div>
+              </div>
+
+              {/* Single Participant Form */}
+              {participantSubTab === 'single' && (
             <div className="max-w-2xl mx-auto animate-fade-in">
               <div className="text-center mb-8">
                 <div className="inline-block bg-gradient-to-br from-teal-100 to-green-100 p-4 rounded-full mb-4">
@@ -427,8 +477,8 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Bulk Upload Form */}
-          {activeTab === 'bulk' && (
+              {/* Bulk Participant Form */}
+              {participantSubTab === 'bulk' && (
             <div className="max-w-2xl mx-auto animate-fade-in">
               <div className="text-center mb-8">
                 <div className="inline-block bg-gradient-to-br from-blue-100 to-indigo-100 p-4 rounded-full mb-4">
@@ -543,10 +593,12 @@ export default function Dashboard() {
                 </button>
               </form>
             </div>
+              )}
+            </div>
           )}
 
-          {/* Organizer Certificate Form */}
-          {activeTab === 'organizer' && (
+          {/* Organizer Certificates */}
+          {activeTab === 'organizers' && (
             <div className="max-w-2xl mx-auto animate-fade-in">
               <div className="text-center mb-8">
                 <div className="inline-block bg-gradient-to-br from-purple-100 to-pink-100 p-4 rounded-full mb-4">
@@ -634,17 +686,17 @@ export default function Dashboard() {
 
                   <div>
                     <label className="block text-gray-700 font-semibold mb-2">Role/Position</label>
-                    <input
-                      type="text"
+                    <select
                       value={organizerEntry.role}
                       onChange={(e) => setOrganizerEntry({ ...organizerEntry, role: e.target.value })}
                       className="input-field"
-                      placeholder="e.g., Event Coordinator, Volunteer, Team Lead"
                       required
-                    />
-                    <p className="text-xs text-gray-500 mt-2">
-                      Examples: Event Coordinator, Volunteer, Team Lead, Technical Head, Cultural Coordinator
-                    </p>
+                    >
+                      <option value="">Select Role</option>
+                      {organizerRoles.map((role) => (
+                        <option key={role} value={role}>{role}</option>
+                      ))}
+                    </select>
                   </div>
 
                   <div>

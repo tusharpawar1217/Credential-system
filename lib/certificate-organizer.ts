@@ -262,49 +262,98 @@ export async function generateOrganizerCertificatePDF(
   });
   
   // Line 2 - Always include category event, add custom event name if provided
-  let line2Part1, line2Highlight, line2Part2;
-  
   if (eventName) {
-    // Custom event name provided - include both custom event and category event
-    line2Part1 = `organizing the `;
-    line2Highlight = eventName;
-    line2Part2 = ` event under the ${categoryEventMap[category]}, held by the Department`;
+    // Custom event name provided - highlight both custom event and category event
+    const line2Part1 = `organizing the `;
+    const customEventName = eventName;
+    const line2Part2 = ` event under the `;
+    const categoryEvent = categoryEventMap[category];
+    const line2Part3 = `, held by the Department`;
+    
+    // Calculate widths for positioning
+    const line2Part1Width = timesRoman.widthOfTextAtSize(line2Part1, descSize);
+    const customEventWidth = timesRomanBold.widthOfTextAtSize(customEventName, descSize);
+    const line2Part2Width = timesRoman.widthOfTextAtSize(line2Part2, descSize);
+    const categoryEventWidth = timesRomanBold.widthOfTextAtSize(categoryEvent, descSize);
+    const line2Part3Width = timesRoman.widthOfTextAtSize(line2Part3, descSize);
+    const line2TotalWidth = line2Part1Width + customEventWidth + line2Part2Width + categoryEventWidth + line2Part3Width;
+    const line2StartX = width / 2 - line2TotalWidth / 2;
+    
+    // Draw line 2 with both events highlighted
+    page.drawText(line2Part1, {
+      x: line2StartX,
+      y: descY - lineHeight,
+      size: descSize,
+      font: timesRoman,
+      color: rgb(0.2, 0.2, 0.2),
+    });
+    
+    page.drawText(customEventName, {
+      x: line2StartX + line2Part1Width,
+      y: descY - lineHeight,
+      size: descSize,
+      font: timesRomanBold,
+      color: accentColor,
+    });
+    
+    page.drawText(line2Part2, {
+      x: line2StartX + line2Part1Width + customEventWidth,
+      y: descY - lineHeight,
+      size: descSize,
+      font: timesRoman,
+      color: rgb(0.2, 0.2, 0.2),
+    });
+    
+    page.drawText(categoryEvent, {
+      x: line2StartX + line2Part1Width + customEventWidth + line2Part2Width,
+      y: descY - lineHeight,
+      size: descSize,
+      font: timesRomanBold,
+      color: accentColor,
+    });
+    
+    page.drawText(line2Part3, {
+      x: line2StartX + line2Part1Width + customEventWidth + line2Part2Width + categoryEventWidth,
+      y: descY - lineHeight,
+      size: descSize,
+      font: timesRoman,
+      color: rgb(0.2, 0.2, 0.2),
+    });
   } else {
     // Default category event only
-    line2Part1 = `organizing the `;
-    line2Highlight = categoryEventMap[category];
-    line2Part2 = `', held by the Department`;
+    const line2Part1 = `organizing the `;
+    const line2Highlight = categoryEventMap[category];
+    const line2Part2 = `, held by the Department`;
+    const line2Part1Width = timesRoman.widthOfTextAtSize(line2Part1, descSize);
+    const line2HighlightWidth = timesRomanBold.widthOfTextAtSize(line2Highlight, descSize);
+    const line2Part2Width = timesRoman.widthOfTextAtSize(line2Part2, descSize);
+    const line2TotalWidth = line2Part1Width + line2HighlightWidth + line2Part2Width;
+    const line2StartX = width / 2 - line2TotalWidth / 2;
+    
+    page.drawText(line2Part1, {
+      x: line2StartX,
+      y: descY - lineHeight,
+      size: descSize,
+      font: timesRoman,
+      color: rgb(0.2, 0.2, 0.2),
+    });
+    
+    page.drawText(line2Highlight, {
+      x: line2StartX + line2Part1Width,
+      y: descY - lineHeight,
+      size: descSize,
+      font: timesRomanBold,
+      color: accentColor,
+    });
+    
+    page.drawText(line2Part2, {
+      x: line2StartX + line2Part1Width + line2HighlightWidth,
+      y: descY - lineHeight,
+      size: descSize,
+      font: timesRoman,
+      color: rgb(0.2, 0.2, 0.2),
+    });
   }
-  
-  const line2Part1Width = timesRoman.widthOfTextAtSize(line2Part1, descSize);
-  const line2HighlightWidth = timesRomanBold.widthOfTextAtSize(line2Highlight, descSize);
-  const line2Part2Width = timesRoman.widthOfTextAtSize(line2Part2, descSize);
-  const line2TotalWidth = line2Part1Width + line2HighlightWidth + line2Part2Width;
-  const line2StartX = width / 2 - line2TotalWidth / 2;
-  
-  page.drawText(line2Part1, {
-    x: line2StartX,
-    y: descY - lineHeight,
-    size: descSize,
-    font: timesRoman,
-    color: rgb(0.2, 0.2, 0.2),
-  });
-  
-  page.drawText(line2Highlight, {
-    x: line2StartX + line2Part1Width,
-    y: descY - lineHeight,
-    size: descSize,
-    font: timesRomanBold,
-    color: accentColor,
-  });
-  
-  page.drawText(line2Part2, {
-    x: line2StartX + line2Part1Width + line2HighlightWidth,
-    y: descY - lineHeight,
-    size: descSize,
-    font: timesRoman,
-    color: rgb(0.2, 0.2, 0.2),
-  });
   
   // Line 3
   const line3 = 'of Technology, Savitribai Phule Pune University, Pune.';
