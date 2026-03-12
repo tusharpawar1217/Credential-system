@@ -97,7 +97,7 @@ export default function Statistics() {
     setTooltip(prev => ({ ...prev, show: false }));
   };
 
-  // Render Pie Chart - Enhanced with better layout
+  // Render Pie Chart - Enhanced with better layout and cursor effects
   const renderPieChart = () => {
     if (!stats || stats.eventStats.length === 0) return null;
     
@@ -132,11 +132,22 @@ export default function Statistics() {
                     key={index}
                     d={`M 50 50 L ${x1} ${y1} A 45 45 0 ${largeArc} 1 ${x2} ${y2} Z`}
                     fill={colors[index % colors.length]}
-                    className="hover:opacity-80 transition-all duration-300 cursor-pointer hover:scale-105"
-                    style={{ transformOrigin: '50% 50%' }}
+                    className="hover:opacity-80 transition-all duration-300 cursor-pointer hover:scale-105 hover:brightness-110"
+                    style={{ 
+                      transformOrigin: '50% 50%',
+                      filter: 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1))'
+                    }}
                     onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
-                    onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
-                    onMouseLeave={hideTooltip}
+                    onMouseEnter={(e) => {
+                      showTooltip(e, event.eventName, event.count);
+                      e.currentTarget.style.filter = 'drop-shadow(0 8px 15px rgba(0, 0, 0, 0.2)) brightness(1.1)';
+                      e.currentTarget.style.transform = 'scale(1.05)';
+                    }}
+                    onMouseLeave={(e) => {
+                      hideTooltip();
+                      e.currentTarget.style.filter = 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1))';
+                      e.currentTarget.style.transform = 'scale(1)';
+                    }}
                     onMouseMove={(e) => showTooltip(e, event.eventName, event.count)}
                   />
                 );
@@ -161,12 +172,20 @@ export default function Statistics() {
                 <button
                   key={index}
                   onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
-                  onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
-                  onMouseLeave={hideTooltip}
-                  className="flex items-center gap-3 w-full hover:bg-gray-50 p-3 rounded-lg transition-all duration-200 text-left border border-transparent hover:border-gray-200 hover:shadow-md"
+                  onMouseEnter={(e) => {
+                    showTooltip(e, event.eventName, event.count);
+                    e.currentTarget.style.transform = 'scale(1.02)';
+                    e.currentTarget.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.15)';
+                  }}
+                  onMouseLeave={(e) => {
+                    hideTooltip();
+                    e.currentTarget.style.transform = 'scale(1)';
+                    e.currentTarget.style.boxShadow = '';
+                  }}
+                  className="flex items-center gap-3 w-full hover:bg-gray-50 p-3 rounded-lg transition-all duration-200 text-left border border-transparent hover:border-gray-200 cursor-pointer"
                 >
                   <div 
-                    className="w-4 h-4 rounded-full flex-shrink-0 shadow-sm" 
+                    className="w-4 h-4 rounded-full flex-shrink-0 shadow-sm transition-all duration-200" 
                     style={{ backgroundColor: colors[index % colors.length] }}
                   ></div>
                   <div className="min-w-0 flex-1">
@@ -191,82 +210,57 @@ export default function Statistics() {
     );
   };
 
-  // Render Bar Chart - Modern Column Chart
+  // Render Bar Chart - Horizontal Bar Chart (Original Style)
   const renderBarChart = () => {
     if (!stats || stats.eventStats.length === 0) return null;
     
-    const colors = [
-      'bg-gradient-to-t from-teal-500 to-teal-400',
-      'bg-gradient-to-t from-green-500 to-green-400', 
-      'bg-gradient-to-t from-blue-500 to-blue-400',
-      'bg-gradient-to-t from-purple-500 to-purple-400',
-      'bg-gradient-to-t from-pink-500 to-pink-400',
-      'bg-gradient-to-t from-orange-500 to-orange-400',
-      'bg-gradient-to-t from-red-500 to-red-400',
-      'bg-gradient-to-t from-indigo-500 to-indigo-400',
-      'bg-gradient-to-t from-yellow-500 to-yellow-400',
-      'bg-gradient-to-t from-cyan-500 to-cyan-400'
-    ];
-    
     return (
       <div className="bg-gradient-to-br from-gray-50 to-white p-8 rounded-2xl shadow-lg border border-gray-100">
-        <div className="flex items-end justify-center gap-3 h-80 mb-6 overflow-x-auto pb-4">
-          {stats.eventStats.map((event, index) => {
-            const heightPercent = (event.count / maxCount) * 100;
-            const color = colors[index % colors.length];
-            
-            return (
-              <button
-                key={index}
-                onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
-                onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
-                onMouseLeave={hideTooltip}
-                onMouseMove={(e) => showTooltip(e, event.eventName, event.count)}
-                className="group flex flex-col items-center gap-3 hover:scale-105 transition-all duration-300 min-w-0 flex-shrink-0"
-                style={{ width: `${Math.max(60, 100 - stats.eventStats.length * 2)}px` }}
-              >
-                {/* Count Label */}
-                <div className="text-lg font-bold text-gray-700 group-hover:text-gray-900 transition-colors">
-                  {event.count}
+        <div className="space-y-4">
+          {stats.eventStats.map((event, index) => (
+            <button
+              key={index}
+              onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
+              onMouseEnter={(e) => {
+                showTooltip(e, event.eventName, event.count);
+                e.currentTarget.style.transform = 'scale(1.02)';
+                e.currentTarget.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.15)';
+              }}
+              onMouseLeave={(e) => {
+                hideTooltip();
+                e.currentTarget.style.transform = 'scale(1)';
+                e.currentTarget.style.boxShadow = '';
+              }}
+              onMouseMove={(e) => showTooltip(e, event.eventName, event.count)}
+              className="group w-full text-left hover:bg-gray-50 p-4 rounded-xl transition-all duration-300 border border-gray-100 hover:border-teal-200 cursor-pointer"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <span className="font-bold text-gray-800 text-lg group-hover:text-teal-700 transition-colors">{event.eventName}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-teal-600 font-bold text-xl">{event.count}</span>
+                  <span className="text-gray-500 text-sm">{activeTab === 'participants' ? 'participants' : 'organizers'}</span>
                 </div>
-                
-                {/* Bar Column */}
-                <div className="w-full flex flex-col justify-end relative" style={{ height: '240px' }}>
-                  <div 
-                    className={`w-full ${color} rounded-t-lg shadow-lg group-hover:shadow-xl transition-all duration-700 ease-out relative overflow-hidden`}
-                    style={{ 
-                      height: `${Math.max(heightPercent, 8)}%`,
-                      minHeight: '20px'
-                    }}
-                  >
-                    {/* Shine effect */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -skew-x-12 group-hover:translate-x-full transition-transform duration-1000"></div>
-                    
-                    {/* Percentage label inside bar */}
-                    {heightPercent > 15 && (
-                      <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 text-white text-xs font-semibold">
-                        {((event.count / maxCount) * 100).toFixed(0)}%
-                      </div>
-                    )}
-                  </div>
+              </div>
+              <div className="relative h-10 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full overflow-hidden shadow-inner">
+                <div 
+                  className="absolute top-0 left-0 h-full bg-gradient-to-r from-teal-400 via-teal-500 to-green-500 rounded-full transition-all duration-1000 ease-out group-hover:from-teal-500 group-hover:via-teal-600 group-hover:to-green-600 shadow-lg"
+                  style={{ width: `${(event.count / maxCount) * 100}%` }}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent rounded-full"></div>
+                  <div className="absolute inset-0 bg-white/10 animate-pulse rounded-full"></div>
                 </div>
-                
-                {/* Event Name */}
-                <div className="text-xs text-center text-gray-600 font-medium max-w-full px-1 leading-tight group-hover:text-gray-800 transition-colors">
-                  <div className="break-words">
-                    {event.eventName.length > 12 ? 
-                      event.eventName.substring(0, 12) + '...' : 
-                      event.eventName
-                    }
-                  </div>
+                <div className="absolute inset-0 flex items-center justify-end pr-4">
+                  <span className="text-white font-semibold text-sm drop-shadow-md">
+                    {((event.count / maxCount) * 100).toFixed(1)}%
+                  </span>
                 </div>
-              </button>
-            );
-          })}
+              </div>
+            </button>
+          ))}
         </div>
         
         {/* Chart Footer */}
-        <div className="text-center text-sm text-gray-500 border-t pt-4">
+        <div className="text-center text-sm text-gray-500 border-t pt-4 mt-6">
           Click on any chart element to view participant details
         </div>
       </div>
@@ -568,7 +562,7 @@ export default function Statistics() {
                   onChange={(e) => setChartType(e.target.value as ChartType)}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                 >
-                  <option value="bar">📊 Column Chart (Modern)</option>
+                  <option value="bar">📊 Bar Chart (Horizontal)</option>
                   <option value="pie">🥧 Pie Chart (Proportional)</option>
                   <option value="histogram">📈 Histogram (Flexible Grid)</option>
                   <option value="donut">🍩 Donut Chart (Central Stats)</option>
@@ -619,7 +613,7 @@ export default function Statistics() {
                     {chartType === 'donut' && 'Event Distribution (Donut View)'}
                   </h3>
                   <p className="text-gray-600 text-lg">
-                    {chartType === 'bar' && 'Interactive column chart showing participation levels across all events'}
+                    {chartType === 'bar' && 'Horizontal bar chart showing participation levels across all events'}
                     {chartType === 'pie' && 'Proportional view of event participation with detailed breakdown'}
                     {chartType === 'histogram' && 'Flexible grid layout comparing event participation levels'}
                     {chartType === 'donut' && 'Circular visualization with central summary statistics'}
