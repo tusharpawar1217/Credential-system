@@ -261,16 +261,16 @@ export async function generateOrganizerCertificatePDF(
     color: rgb(0.2, 0.2, 0.2),
   });
   
-  // Line 2 - Include event name if provided, otherwise use category event
+  // Line 2 - Always include category event, add custom event name if provided
   let line2Part1, line2Highlight, line2Part2;
   
   if (eventName) {
-    // Custom event name provided
+    // Custom event name provided - include both custom event and category event
     line2Part1 = `organizing the `;
     line2Highlight = eventName;
-    line2Part2 = ` event in the ${category.toLowerCase()} category, held by the Department`;
+    line2Part2 = ` event under the ${categoryEventMap[category]}, held by the Department`;
   } else {
-    // Default category event
+    // Default category event only
     line2Part1 = `organizing the `;
     line2Highlight = categoryEventMap[category];
     line2Part2 = `', held by the Department`;
