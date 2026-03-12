@@ -19,7 +19,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (type === 'organizers') {
       filter.isOrganizer = true;
     } else {
-      filter.isOrganizer = { $ne: true }; // Participants (not organizers)
+      filter.$or = [
+        { isOrganizer: { $exists: false } },
+        { isOrganizer: false }
+      ];
     }
     
     if (eventName && eventName !== 'all') {
@@ -85,9 +88,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Add organizer-specific statistics
     if (type === 'organizers') {
-      // Get organizer certificates count
-      const organizerFilter = { isOrganizer: true };
-      const totalOrganizerCertificates = await db.collection('certificates').countDocuments(organizerFilter);
+      // Use the same filter as above for organizer certificates
+      const organizerFilter = { ...filter }; // This already includes isOrganizer: true and other filters
+      
+      // Get organizer certificates count (this should be the same as totalCertificates for organizer tab)
+      const totalOrganizerCertificates = totalCertificates;
       
       // Get organizer role statistics
       const organizerRoleStats = await db.collection('certificates').aggregate([
