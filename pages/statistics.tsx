@@ -97,19 +97,24 @@ export default function Statistics() {
             })}
           </svg>
         </div>
-        <div className="flex-1 space-y-2">
-          {stats.eventStats.map((event, index) => (
-            <button
-              key={index}
-              onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
-              className="flex items-center gap-3 w-full hover:bg-gray-50 p-2 rounded transition"
-            >
-              <div className="w-4 h-4 rounded-full" style={{ backgroundColor: colors[index % colors.length] }}></div>
-              <span className="font-medium">{event.eventName}</span>
-              <span className="text-gray-500">({event.count})</span>
-              <span className="text-sm text-gray-400">{((event.count / total) * 100).toFixed(1)}%</span>
-            </button>
-          ))}
+        <div className="flex-1">
+          <div className="grid grid-cols-2 gap-2">
+            {stats.eventStats.map((event, index) => (
+              <button
+                key={index}
+                onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
+                className="flex items-center gap-2 w-full hover:bg-gray-50 p-2 rounded transition text-left"
+              >
+                <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: colors[index % colors.length] }}></div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium text-sm truncate">{event.eventName}</div>
+                  <div className="text-xs text-gray-500">
+                    {event.count} ({((event.count / total) * 100).toFixed(1)}%)
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     );
