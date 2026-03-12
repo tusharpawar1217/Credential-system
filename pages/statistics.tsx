@@ -13,7 +13,7 @@ interface Statistics {
   organizerCategoryStats: { category: string; count: number }[];
 }
 
-type ChartType = 'bar' | 'pie' | 'histogram';
+type ChartType = 'bar' | 'pie' | 'histogram' | 'donut' | 'area' | 'line';
 
 export default function Statistics() {
   const router = useRouter();
@@ -130,18 +130,27 @@ export default function Statistics() {
           <button
             key={index}
             onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
-            className="group w-full text-left hover:bg-gray-50 p-3 rounded-lg transition"
+            className="group w-full text-left hover:bg-gray-50 p-4 rounded-xl transition-all duration-300 border border-gray-100 hover:border-teal-200 hover:shadow-lg"
           >
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-semibold text-gray-700">{event.eventName}</span>
-              <span className="text-teal-600 font-bold">{event.count} participants</span>
+            <div className="flex items-center justify-between mb-3">
+              <span className="font-bold text-gray-800 text-lg group-hover:text-teal-700 transition-colors">{event.eventName}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-teal-600 font-bold text-xl">{event.count}</span>
+                <span className="text-gray-500 text-sm">participants</span>
+              </div>
             </div>
-            <div className="relative h-8 bg-gray-200 rounded-full overflow-hidden">
+            <div className="relative h-10 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full overflow-hidden shadow-inner">
               <div 
-                className="absolute top-0 left-0 h-full bg-gradient-to-r from-teal-500 to-green-500 rounded-full transition-all duration-1000 ease-out group-hover:from-teal-600 group-hover:to-green-600"
+                className="absolute top-0 left-0 h-full bg-gradient-to-r from-teal-400 via-teal-500 to-green-500 rounded-full transition-all duration-1000 ease-out group-hover:from-teal-500 group-hover:via-teal-600 group-hover:to-green-600 shadow-lg"
                 style={{ width: `${(event.count / maxCount) * 100}%` }}
               >
-                <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent rounded-full"></div>
+                <div className="absolute inset-0 bg-white/10 animate-pulse rounded-full"></div>
+              </div>
+              <div className="absolute inset-0 flex items-center justify-end pr-4">
+                <span className="text-white font-semibold text-sm drop-shadow-md">
+                  {((event.count / maxCount) * 100).toFixed(1)}%
+                </span>
               </div>
             </div>
           </button>
@@ -150,37 +159,329 @@ export default function Statistics() {
     );
   };
 
-  // Render Histogram (Fixed)
+  // Render Histogram (2 rows)
   const renderHistogram = () => {
     if (!stats || stats.eventStats.length === 0) return null;
     
+    // Split data into two rows
+    const midPoint = Math.ceil(stats.eventStats.length / 2);
+    const firstRow = stats.eventStats.slice(0, midPoint);
+    const secondRow = stats.eventStats.slice(midPoint);
+    
+    const renderRow = (data: typeof stats.eventStats, rowIndex: number) => (
+      <div key={rowIndex} className="flex items-end justify-around gap-2 h-40">
+        {data.map((event, index) => {
+          const heightPercent = (event.count / maxCount) * 100;
+          const colors = ['bg-teal-500', 'bg-green-500', 'bg-blue-500', 'bg-purple-500', 'bg-pink-500', 'bg-orange-500'];
+          const actualIndex = rowIndex * midPoint + index;
+          
+          return (
+            <button
+              key={actualIndex}
+              onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
+              className="flex-1 flex flex-col items-center gap-2 hover:opacity-80 transition group"
+            >
+              <div className="text-sm font-bold text-gray-700 group-hover:text-teal-600">{event.count}</div>
+              <div className="w-full flex flex-col justify-end" style={{ height: '120px' }}>
+                <div 
+                  className={`w-full ${colors[actualIndex % colors.length]} rounded-t-lg transition-all duration-1000`}
+                  style={{ height: `${heightPercent}%`, minHeight: '20px' }}
+                ></div>
+              </div>
+              <div className="text-xs text-center text-gray-600 font-medium max-w-full px-1 break-words">
+                {event.eventName.length > 15 ? event.eventName.substring(0, 15) + '...' : event.eventName}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    );
+    
     return (
-      <div className="bg-gray-50 p-6 rounded-lg">
-        <div className="flex items-end justify-around gap-2 h-80">
-          {stats.eventStats.map((event, index) => {
-            const heightPercent = (event.count / maxCount) * 100;
-            const colors = ['bg-teal-500', 'bg-green-500', 'bg-blue-500', 'bg-purple-500', 'bg-pink-500', 'bg-orange-500'];
-            
-            return (
+      <div className="bg-gray-50 p-6 rounded-lg space-y-6">
+        {renderRow(firstRow, 0)}
+        {secondRow.length > 0 && renderRow(secondRow, 1)}
+      </div>
+    );
+  };
+
+  // Render Donut Chart
+  const renderDonutChart = () => {
+    if (!stats || stats.eventStats.length === 0) return null;
+    
+    const total = stats.eventStats.reduce((sum, item) => sum + item.count, 0);
+    let currentAngle = 0;
+    const colors = ['#14B8A6', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B'];
+
+    return (
+      <div className="flex flex-col md:flex-row items-center gap-8">
+        <div className="relative w-64 h-64">
+          <svg viewBox="0 0 100 100" className="transform -rotate-90">
+            {stats.eventStats.map((event, index) => {
+              const percentage = (event.count / total) * 100;
+              const angle = (percentage / 100) * 360;
+              const startAngle = currentAngle;
+              currentAngle += angle;
+              
+              const outerRadius = 45;
+              const innerRadius = 20;
+              
+              const x1 = 50 + outerRadius * Math.cos((startAngle * Math.PI) / 180);
+              const y1 = 50 + outerRadius * Math.sin((startAngle * Math.PI) / 180);
+              const x2 = 50 + outerRadius * Math.cos((currentAngle * Math.PI) / 180);
+              const y2 = 50 + outerRadius * Math.sin((currentAngle * Math.PI) / 180);
+              
+              const x3 = 50 + innerRadius * Math.cos((currentAngle * Math.PI) / 180);
+              const y3 = 50 + innerRadius * Math.sin((currentAngle * Math.PI) / 180);
+              const x4 = 50 + innerRadius * Math.cos((startAngle * Math.PI) / 180);
+              const y4 = 50 + innerRadius * Math.sin((startAngle * Math.PI) / 180);
+              
+              const largeArc = angle > 180 ? 1 : 0;
+              
+              return (
+                <path
+                  key={index}
+                  d={`M ${x1} ${y1} A ${outerRadius} ${outerRadius} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${x4} ${y4} Z`}
+                  fill={colors[index % colors.length]}
+                  className="hover:opacity-80 transition-opacity cursor-pointer"
+                  onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
+                />
+              );
+            })}
+          </svg>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-gray-800">{total}</div>
+              <div className="text-sm text-gray-600">Total</div>
+            </div>
+          </div>
+        </div>
+        <div className="flex-1">
+          <div className="grid grid-cols-2 gap-2">
+            {stats.eventStats.map((event, index) => (
               <button
                 key={index}
                 onClick={() => router.push(`/certificates?event=${encodeURIComponent(event.eventName)}`)}
-                className="flex-1 flex flex-col items-center gap-2 hover:opacity-80 transition group"
+                className="flex items-center gap-2 w-full hover:bg-gray-50 p-2 rounded transition text-left"
               >
-                <div className="text-sm font-bold text-gray-700 group-hover:text-teal-600">{event.count}</div>
-                <div className="w-full flex flex-col justify-end" style={{ height: '280px' }}>
-                  <div 
-                    className={`w-full ${colors[index % colors.length]} rounded-t-lg transition-all duration-1000`}
-                    style={{ height: `${heightPercent}%`, minHeight: '20px' }}
-                  ></div>
-                </div>
-                <div className="text-xs text-center text-gray-600 font-medium max-w-full px-1 break-words">
-                  {event.eventName}
+                <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: colors[index % colors.length] }}></div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium text-sm truncate">{event.eventName}</div>
+                  <div className="text-xs text-gray-500">
+                    {event.count} ({((event.count / total) * 100).toFixed(1)}%)
+                  </div>
                 </div>
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
+      </div>
+    );
+  };
+
+  // Render Area Chart
+  const renderAreaChart = () => {
+    if (!stats || stats.eventStats.length === 0) return null;
+    
+    const sortedStats = [...stats.eventStats].sort((a, b) => a.count - b.count);
+    const maxValue = Math.max(...sortedStats.map(item => item.count));
+    const width = 800;
+    const height = 300;
+    const padding = 60;
+    
+    const xStep = (width - 2 * padding) / (sortedStats.length - 1);
+    
+    const points = sortedStats.map((event, index) => {
+      const x = padding + index * xStep;
+      const y = height - padding - ((event.count / maxValue) * (height - 2 * padding));
+      return { x, y, event };
+    });
+    
+    const pathData = `M ${padding} ${height - padding} L ${points.map(p => `${p.x} ${p.y}`).join(' L ')} L ${width - padding} ${height - padding} Z`;
+    
+    return (
+      <div className="bg-gray-50 p-6 rounded-lg">
+        <svg width={width} height={height} className="w-full h-auto">
+          <defs>
+            <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.8"/>
+              <stop offset="100%" stopColor="#14B8A6" stopOpacity="0.1"/>
+            </linearGradient>
+          </defs>
+          
+          {/* Grid lines */}
+          {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => (
+            <line
+              key={index}
+              x1={padding}
+              y1={height - padding - ratio * (height - 2 * padding)}
+              x2={width - padding}
+              y2={height - padding - ratio * (height - 2 * padding)}
+              stroke="#E5E7EB"
+              strokeWidth="1"
+            />
+          ))}
+          
+          {/* Area */}
+          <path
+            d={pathData}
+            fill="url(#areaGradient)"
+            className="cursor-pointer"
+          />
+          
+          {/* Line */}
+          <path
+            d={`M ${points.map(p => `${p.x} ${p.y}`).join(' L ')}`}
+            fill="none"
+            stroke="#14B8A6"
+            strokeWidth="3"
+          />
+          
+          {/* Data points */}
+          {points.map((point, index) => (
+            <g key={index}>
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r="6"
+                fill="#14B8A6"
+                className="cursor-pointer hover:r-8 transition-all"
+                onClick={() => router.push(`/certificates?event=${encodeURIComponent(point.event.eventName)}`)}
+              />
+              <text
+                x={point.x}
+                y={point.y - 15}
+                textAnchor="middle"
+                className="text-xs font-semibold fill-gray-700"
+              >
+                {point.event.count}
+              </text>
+            </g>
+          ))}
+          
+          {/* X-axis labels */}
+          {points.map((point, index) => (
+            <text
+              key={index}
+              x={point.x}
+              y={height - padding + 20}
+              textAnchor="middle"
+              className="text-xs fill-gray-600"
+            >
+              {point.event.eventName.length > 10 ? point.event.eventName.substring(0, 10) + '...' : point.event.eventName}
+            </text>
+          ))}
+          
+          {/* Y-axis labels */}
+          {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => (
+            <text
+              key={index}
+              x={padding - 10}
+              y={height - padding - ratio * (height - 2 * padding) + 5}
+              textAnchor="end"
+              className="text-xs fill-gray-600"
+            >
+              {Math.round(ratio * maxValue)}
+            </text>
+          ))}
+        </svg>
+      </div>
+    );
+  };
+
+  // Render Line Chart
+  const renderLineChart = () => {
+    if (!stats || stats.eventStats.length === 0) return null;
+    
+    const sortedStats = [...stats.eventStats].sort((a, b) => a.count - b.count);
+    const maxValue = Math.max(...sortedStats.map(item => item.count));
+    const width = 800;
+    const height = 300;
+    const padding = 60;
+    
+    const xStep = (width - 2 * padding) / (sortedStats.length - 1);
+    
+    const points = sortedStats.map((event, index) => {
+      const x = padding + index * xStep;
+      const y = height - padding - ((event.count / maxValue) * (height - 2 * padding));
+      return { x, y, event };
+    });
+    
+    return (
+      <div className="bg-gray-50 p-6 rounded-lg">
+        <svg width={width} height={height} className="w-full h-auto">
+          {/* Grid lines */}
+          {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => (
+            <line
+              key={index}
+              x1={padding}
+              y1={height - padding - ratio * (height - 2 * padding)}
+              x2={width - padding}
+              y2={height - padding - ratio * (height - 2 * padding)}
+              stroke="#E5E7EB"
+              strokeWidth="1"
+            />
+          ))}
+          
+          {/* Line */}
+          <path
+            d={`M ${points.map(p => `${p.x} ${p.y}`).join(' L ')}`}
+            fill="none"
+            stroke="#3B82F6"
+            strokeWidth="3"
+            className="drop-shadow-sm"
+          />
+          
+          {/* Data points */}
+          {points.map((point, index) => (
+            <g key={index}>
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r="8"
+                fill="white"
+                stroke="#3B82F6"
+                strokeWidth="3"
+                className="cursor-pointer hover:r-10 transition-all drop-shadow-md"
+                onClick={() => router.push(`/certificates?event=${encodeURIComponent(point.event.eventName)}`)}
+              />
+              <text
+                x={point.x}
+                y={point.y - 20}
+                textAnchor="middle"
+                className="text-sm font-bold fill-blue-600"
+              >
+                {point.event.count}
+              </text>
+            </g>
+          ))}
+          
+          {/* X-axis labels */}
+          {points.map((point, index) => (
+            <text
+              key={index}
+              x={point.x}
+              y={height - padding + 20}
+              textAnchor="middle"
+              className="text-xs fill-gray-600"
+            >
+              {point.event.eventName.length > 10 ? point.event.eventName.substring(0, 10) + '...' : point.event.eventName}
+            </text>
+          ))}
+          
+          {/* Y-axis labels */}
+          {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => (
+            <text
+              key={index}
+              x={padding - 10}
+              y={height - padding - ratio * (height - 2 * padding) + 5}
+              textAnchor="end"
+              className="text-xs fill-gray-600"
+            >
+              {Math.round(ratio * maxValue)}
+            </text>
+          ))}
+        </svg>
       </div>
     );
   };
@@ -298,7 +599,10 @@ export default function Statistics() {
                 >
                   <option value="bar">Bar Chart</option>
                   <option value="pie">Pie Chart</option>
-                  <option value="histogram">Histogram</option>
+                  <option value="histogram">Histogram (2 Rows)</option>
+                  <option value="donut">Donut Chart</option>
+                  <option value="area">Area Chart</option>
+                  <option value="line">Line Chart</option>
                 </select>
               </div>
             </div>
@@ -341,12 +645,18 @@ export default function Statistics() {
                 <h3 className="text-2xl font-bold text-gray-800 mb-6">
                   {chartType === 'bar' && 'Participation by Event'}
                   {chartType === 'pie' && 'Event Distribution'}
-                  {chartType === 'histogram' && 'Event Comparison'}
+                  {chartType === 'histogram' && 'Event Comparison (2 Rows)'}
+                  {chartType === 'donut' && 'Event Distribution (Donut)'}
+                  {chartType === 'area' && 'Event Trend (Area)'}
+                  {chartType === 'line' && 'Event Trend (Line)'}
                 </h3>
                 <p className="text-sm text-gray-500 mb-4">Click on any chart element to view participant details</p>
                 {chartType === 'bar' && renderBarChart()}
                 {chartType === 'pie' && renderPieChart()}
                 {chartType === 'histogram' && renderHistogram()}
+                {chartType === 'donut' && renderDonutChart()}
+                {chartType === 'area' && renderAreaChart()}
+                {chartType === 'line' && renderLineChart()}
               </div>
 
               {/* Achievement/Role Distribution */}
