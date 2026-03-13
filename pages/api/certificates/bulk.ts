@@ -109,6 +109,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       processedCount++;
       console.log(`\n🔄 Processing ${processedCount}/${data.length}: ${cleanName}`);
 
+      // Check for existing certificate
+      const existingCert = await db.collection('certificates').findOne({
+        name: cleanName,
+        eventName: cleanEventName,
+        grade: cleanGrade,
+        certificateType,
+        category
+      });
+
+      if (existingCert) {
+        console.log(`⚠️  Skipping duplicate: ${cleanName} already has a certificate for ${cleanEventName}`);
+        continue;
+      }
+
       const credentialId = generateCredentialId();
       const issueDate = getCertificateDate(); // Use fixed date
 

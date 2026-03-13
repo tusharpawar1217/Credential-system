@@ -107,6 +107,22 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       processedCount++;
       console.log(`\n🔄 Processing ${processedCount}/${data.length}: ${cleanName} - ${cleanRole}${cleanEventName ? ` (${cleanEventName})` : ''}`);
 
+      const eventDisplayName = cleanEventName || `Organizer - ${cleanRole}`;
+
+      // Check for existing organizer certificate
+      const existingCert = await db.collection('certificates').findOne({
+        name: cleanName,
+        eventName: eventDisplayName,
+        grade: cleanRole,
+        category,
+        isOrganizer: true
+      });
+
+      if (existingCert) {
+        console.log(`⚠️  Skipping duplicate: ${cleanName} already has an organizer certificate as ${cleanRole}`);
+        continue;
+      }
+
       const credentialId = generateCredentialId();
       const issueDate = getCertificateDate();
 
@@ -126,7 +142,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         `${credentialId}_${cleanName.replace(/\s+/g, '_')}.pdf`
       );
 
-      const eventDisplayName = cleanEventName || `Organizer - ${cleanRole}`;
       console.log(`📧 Sending email to ${cleanEmail}...`);
       await sendCertificateEmail(cleanEmail, cleanName, eventDisplayName, storageUrl, credentialId);
 

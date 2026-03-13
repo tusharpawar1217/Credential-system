@@ -40,34 +40,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // Get download URLs from Supabase
-    const downloadLinks = await Promise.all(
-      certificates.map(async (cert) => {
-        try {
-          const { data } = supabase.storage
-            .from('certificates')
-            .getPublicUrl(cert.pdfPath);
-
-          return {
-            credentialId: cert.credentialId,
-            name: cert.name,
-            eventName: cert.eventName,
-            grade: cert.grade,
-            downloadUrl: data.publicUrl,
-            issueDate: cert.issueDate
-          };
-        } catch (error) {
-          console.error(`Error getting URL for ${cert.credentialId}:`, error);
-          return null;
-        }
-      })
-    );
-
-    // Filter out any failed URLs
-    const validLinks = downloadLinks.filter(link => link !== null);
+    const downloadLinks = certificates.map((cert) => {
+      return {
+        credentialId: cert.credentialId,
+        name: cert.name,
+        eventName: cert.eventName,
+        grade: cert.grade,
+        downloadUrl: cert.certificateUrl, // Use the stored certificateUrl directly
+        issueDate: cert.issueDate
+      };
+    });
 
     res.status(200).json({
-      total: validLinks.length,
-      certificates: validLinks
+      total: downloadLinks.length,
+      certificates: downloadLinks
     });
   } catch (error: any) {
     console.error('Bulk download error:', error);

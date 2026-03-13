@@ -59,6 +59,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const client = await clientPromise;
     const db = client.db('dot-certificates');
 
+    // Check for existing organizer certificate
+    const existingCert = await db.collection('certificates').findOne({
+      name: cleanName,
+      eventName: eventDisplayName,
+      grade: cleanRole,
+      category,
+      isOrganizer: true
+    });
+
+    if (existingCert) {
+      return res.status(409).json({ 
+        error: 'Duplicate certificate detected',
+        message: `An organizer certificate already exists for ${cleanName} as ${cleanRole}`,
+        existingCredentialId: existingCert.credentialId
+      });
+    }
+
     await db.collection('certificates').insertOne({
       name: cleanName,
       email: cleanEmail,
