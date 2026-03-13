@@ -26,6 +26,14 @@ export default function CertificatesList() {
   const [newEmail, setNewEmail] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
   const [actionMessage, setActionMessage] = useState('');
+  const [showDuplicateModal, setShowDuplicateModal] = useState(false);
+  const [showBulkDownloadModal, setShowBulkDownloadModal] = useState(false);
+  const [duplicateSearchField, setDuplicateSearchField] = useState('name');
+  const [duplicateSearchValue, setDuplicateSearchValue] = useState('');
+  const [duplicateResults, setDuplicateResults] = useState<any>(null);
+  const [bulkDownloadType, setBulkDownloadType] = useState<'all' | 'event'>('event');
+  const [bulkDownloadEvent, setBulkDownloadEvent] = useState('');
+  const [bulkDownloadLinks, setBulkDownloadLinks] = useState<any[]>([]);
   const router = useRouter();
 
   useEffect(() => {
@@ -109,6 +117,71 @@ export default function CertificatesList() {
     setSelectedCertificate(cert);
     setShowDeleteModal(true);
     setActionMessage('');
+  };
+
+  const handleSearchDuplicates = async () => {
+    if (!duplicateSearchValue.trim()) {
+      setActionMessage('Please enter a search value');
+      return;
+    }
+
+    setActionLoading(true);
+    setActionMessage('');
+
+    try {
+      const res = await fetch('/api/certificates/duplicates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          searchField: duplicateSearchField,
+          searchValue: duplicateSearchValue
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error);
+
+      setDuplicateResults(data);
+      setActionMessage(`Found ${data.total} matching certificates with ${data.duplicateGroups.length} duplicate groups`);
+    } catch (error: any) {
+      setActionMessage(`Error: ${error.message}`);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleBulkDownload = async () => {
+    if (bulkDownloadType === 'event' && !bulkDownloadEvent) {
+      setActionMessage('Please select an event');
+      return;
+    }
+
+    setActionLoading(true);
+    setActionMessage('');
+    setBulkDownloadLinks([]);
+
+    try {
+      const res = await fetch('/api/certificates/bulk-download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          downloadType: bulkDownloadType,
+          eventName: bulkDownloadEvent
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error);
+
+      setBulkDownloadLinks(data.certificates);
+      setActionMessage(`Prepared ${data.total} certificates for download`);
+    } catch (error: any) {
+      setActionMessage(`Error: ${error.message}`);
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   const fetchCertificates = async () => {
@@ -222,6 +295,24 @@ export default function CertificatesList() {
               Showing {filteredCertificates.length} of {certificates.length} certificates
             </p>
             <div className="flex items-center gap-4">
+              <button
+                onClick={() => setShowDuplicateModal(true)}
+                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center text-sm"
+              >
+                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Find Duplicates
+              </button>
+              <button
+                onClick={() => setShowBulkDownloadModal(true)}
+                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center text-sm"
+              >
+                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Bulk Download
+              </button>
               <div className="flex bg-gray-200 rounded-lg p-1">
                 <button
                   onClick={() => setViewMode('grouped')}
@@ -610,6 +701,256 @@ export default function CertificatesList() {
                   )}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Duplicate Detection Modal */}
+      {showDuplicateModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full my-8 animate-slide-up">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-bold text-gray-800 flex items-center">
+                  <svg className="w-6 h-6 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  Find Duplicate Certificates
+                </h3>
+                <button
+                  onClick={() => {
+                    setShowDuplicateModal(false);
+                    setDuplicateResults(null);
+                    setDuplicateSearchValue('');
+                  }}
+                  className="text-gray-400 hover:text-gray-600 transition"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            
+            <div className="p-6">
+              <div className="mb-6">
+                <label className="block text-gray-700 font-semibold mb-2">Search Field</label>
+                <select
+                  value={duplicateSearchField}
+                  onChange={(e) => setDuplicateSearchField(e.target.value)}
+                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                >
+                  <option value="name">Name</option>
+                  <option value="email">Email</option>
+                  <option value="eventName">Event Name</option>
+                  <option value="grade">Grade/Role</option>
+                  <option value="credentialId">Credential ID</option>
+                </select>
+              </div>
+
+              <div className="mb-6">
+                <label className="block text-gray-700 font-semibold mb-2">Search Value</label>
+                <input
+                  type="text"
+                  value={duplicateSearchValue}
+                  onChange={(e) => setDuplicateSearchValue(e.target.value)}
+                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  placeholder="Enter search value..."
+                />
+              </div>
+
+              <button
+                onClick={handleSearchDuplicates}
+                disabled={actionLoading}
+                className="w-full px-4 py-3 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition disabled:opacity-50"
+              >
+                {actionLoading ? 'Searching...' : 'Search for Duplicates'}
+              </button>
+
+              {duplicateResults && (
+                <div className="mt-6">
+                  <div className="mb-4 p-4 bg-purple-50 rounded-lg">
+                    <p className="text-purple-800 font-semibold">
+                      Found {duplicateResults.total} matching certificates
+                    </p>
+                    <p className="text-purple-700 text-sm">
+                      {duplicateResults.duplicateGroups.length} duplicate groups detected
+                    </p>
+                  </div>
+
+                  {duplicateResults.duplicateGroups.length > 0 && (
+                    <div className="space-y-4 max-h-96 overflow-y-auto">
+                      <h4 className="font-bold text-red-600">⚠️ Duplicate Groups:</h4>
+                      {duplicateResults.duplicateGroups.map((group: any[], idx: number) => (
+                        <div key={idx} className="border-2 border-red-200 rounded-lg p-4 bg-red-50">
+                          <p className="font-semibold text-red-800 mb-2">
+                            Duplicate Group {idx + 1} ({group.length} certificates)
+                          </p>
+                          <div className="space-y-2">
+                            {group.map((cert: any) => (
+                              <div key={cert._id} className="bg-white p-3 rounded border border-red-200">
+                                <p className="text-sm"><span className="font-semibold">ID:</span> {cert.credentialId}</p>
+                                <p className="text-sm"><span className="font-semibold">Name:</span> {cert.name}</p>
+                                <p className="text-sm"><span className="font-semibold">Email:</span> {cert.email}</p>
+                                <p className="text-sm"><span className="font-semibold">Event:</span> {cert.eventName}</p>
+                                <p className="text-sm"><span className="font-semibold">Grade:</span> {cert.grade}</p>
+                                <p className="text-sm"><span className="font-semibold">Date:</span> {cert.issueDate}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {duplicateResults.allResults.length > 0 && (
+                    <div className="mt-6">
+                      <h4 className="font-bold text-gray-700 mb-2">All Matching Results:</h4>
+                      <div className="max-h-64 overflow-y-auto space-y-2">
+                        {duplicateResults.allResults.map((cert: any) => (
+                          <div key={cert._id} className="bg-gray-50 p-3 rounded border border-gray-200 text-sm">
+                            <p><span className="font-semibold">ID:</span> {cert.credentialId}</p>
+                            <p><span className="font-semibold">Name:</span> {cert.name}</p>
+                            <p><span className="font-semibold">Email:</span> {cert.email}</p>
+                            <p><span className="font-semibold">Event:</span> {cert.eventName} | <span className="font-semibold">Grade:</span> {cert.grade}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bulk Download Modal */}
+      {showBulkDownloadModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full my-8 animate-slide-up">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-bold text-gray-800 flex items-center">
+                  <svg className="w-6 h-6 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  Bulk Download Certificates
+                </h3>
+                <button
+                  onClick={() => {
+                    setShowBulkDownloadModal(false);
+                    setBulkDownloadLinks([]);
+                  }}
+                  className="text-gray-400 hover:text-gray-600 transition"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            
+            <div className="p-6">
+              <div className="mb-6">
+                <label className="block text-gray-700 font-semibold mb-2">Download Type</label>
+                <div className="flex gap-4">
+                  <label className="flex items-center">
+                    <input
+                      type="radio"
+                      value="event"
+                      checked={bulkDownloadType === 'event'}
+                      onChange={(e) => setBulkDownloadType(e.target.value as 'event')}
+                      className="mr-2"
+                    />
+                    <span>By Event</span>
+                  </label>
+                  <label className="flex items-center">
+                    <input
+                      type="radio"
+                      value="all"
+                      checked={bulkDownloadType === 'all'}
+                      onChange={(e) => setBulkDownloadType(e.target.value as 'all')}
+                      className="mr-2"
+                    />
+                    <span>All Certificates</span>
+                  </label>
+                </div>
+              </div>
+
+              {bulkDownloadType === 'event' && (
+                <div className="mb-6">
+                  <label className="block text-gray-700 font-semibold mb-2">Select Event</label>
+                  <select
+                    value={bulkDownloadEvent}
+                    onChange={(e) => setBulkDownloadEvent(e.target.value)}
+                    className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="">Choose an event...</option>
+                    {uniqueEvents.map(event => (
+                      <option key={event} value={event}>{event}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <button
+                onClick={handleBulkDownload}
+                disabled={actionLoading}
+                className="w-full px-4 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition disabled:opacity-50"
+              >
+                {actionLoading ? 'Preparing Downloads...' : 'Prepare Downloads'}
+              </button>
+
+              {bulkDownloadLinks.length > 0 && (
+                <div className="mt-6">
+                  <div className="mb-4 p-4 bg-indigo-50 rounded-lg flex items-center justify-between">
+                    <div>
+                      <p className="text-indigo-800 font-semibold">
+                        {bulkDownloadLinks.length} certificates ready for download
+                      </p>
+                      <p className="text-indigo-700 text-sm">
+                        Click individual download buttons or use the download all button
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        bulkDownloadLinks.forEach((cert, idx) => {
+                          setTimeout(() => {
+                            const link = document.createElement('a');
+                            link.href = cert.downloadUrl;
+                            link.download = `${cert.credentialId}.pdf`;
+                            link.click();
+                          }, idx * 500);
+                        });
+                      }}
+                      className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm whitespace-nowrap"
+                    >
+                      Download All
+                    </button>
+                  </div>
+
+                  <div className="max-h-96 overflow-y-auto space-y-2">
+                    {bulkDownloadLinks.map((cert) => (
+                      <div key={cert.credentialId} className="bg-gray-50 p-3 rounded border border-gray-200 flex items-center justify-between">
+                        <div className="flex-1 text-sm">
+                          <p className="font-semibold">{cert.name}</p>
+                          <p className="text-gray-600">{cert.eventName} - {cert.grade}</p>
+                          <p className="text-gray-500 text-xs">{cert.credentialId}</p>
+                        </div>
+                        <a
+                          href={cert.downloadUrl}
+                          download={`${cert.credentialId}.pdf`}
+                          className="px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-sm"
+                        >
+                          Download
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
