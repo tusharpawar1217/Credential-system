@@ -15,7 +15,7 @@ export default function Home() {
         {/* Header */}
         <div className="flex items-center justify-center gap-8 mb-12 animate-slide-down">
           <div className="transform hover:scale-110 transition-transform duration-300 animate-float">
-            <Image src="/sppu-logo.png" alt="SPPU Logo" width={80} height={80} className="object-contain drop-shadow-lg" />
+            <Image src="/sppu-logo.png" alt="SPPU Logo" width={80} height={80} className="object-contain mix-blend-multiply" />
           </div>
           <div className="text-center">
             <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-2 bg-clip-text text-transparent bg-gradient-to-r from-teal-600 to-green-600">
@@ -25,7 +25,7 @@ export default function Home() {
             <p className="text-md text-gray-600">Savitribai Phule Pune University</p>
           </div>
           <div className="transform hover:scale-110 transition-transform duration-300 animate-float animation-delay-400">
-            <Image src="/dot-logo.png" alt="DOT Logo" width={80} height={80} className="object-contain drop-shadow-lg" />
+            <Image src="/dot-logo.png" alt="DOT Logo" width={80} height={80} className="object-contain mix-blend-multiply" />
           </div>
         </div>
 

@@ -4,8 +4,50 @@ import JSZip from 'jszip';
 import fetch from 'node-fetch';
 
 export const config = {
-  api: { responseLimit: false },
+  api: {
+    responseLimit: false,
+    bodyParser: true,
+  },
 };
+
+// Fetch a single PDF with timeout
+async function fetchPdf(url: string, timeoutMs = 8000): Promise<Buffer | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const response = await fetch(url, { signal: controller.signal as any });
+    clearTimeout(timer);
+    if (!response.ok) return null;
+    return response.buffer();
+  } catch {
+    return null;
+  }
+}
+
+// Process in parallel batches
+async function fetchInBatches(
+  items: { url: string; folder: string; fileName: string }[],
+  batchSize = 10
+): Promise<{ folder: string; fileName: string; buffer: Buffer }[]> {
+  const results: { folder: string; fileName: string; buffer: Buffer }[] = [];
+
+  for (let i = 0; i < items.length; i += batchSize) {
+    const batch = items.slice(i, i + batchSize);
+    const settled = await Promise.allSettled(
+      batch.map(async (item) => {
+        const buffer = await fetchPdf(item.url);
+        return buffer ? { folder: item.folder, fileName: item.fileName, buffer } : null;
+      })
+    );
+    for (const result of settled) {
+      if (result.status === 'fulfilled' && result.value) {
+        results.push(result.value);
+      }
+    }
+  }
+
+  return results;
+}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -36,27 +78,33 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(404).json({ error: 'No certificates found' });
     }
 
-    const zip = new JSZip();
+    // Build fetch list
+    const fetchList = certificates
+      .filter((cert) => cert.certificateUrl)
+      .map((cert) => ({
+        url: cert.certificateUrl as string,
+        folder: cert.eventName.replace(/[/\\?%*:|"<>]/g, '-'),
+        fileName: `${cert.credentialId}_${cert.name.replace(/\s+/g, '_')}.pdf`,
+      }));
 
-    // Build event-wise folder structure inside ZIP
-    for (const cert of certificates) {
-      if (!cert.certificateUrl) continue;
+    // Fetch all PDFs in parallel batches of 10
+    const fetched = await fetchInBatches(fetchList, 10);
 
-      // Sanitize folder/file names
-      const folderName = cert.eventName.replace(/[/\\?%*:|"<>]/g, '-');
-      const fileName = `${cert.credentialId}_${cert.name.replace(/\s+/g, '_')}.pdf`;
-
-      try {
-        const response = await fetch(cert.certificateUrl);
-        if (!response.ok) continue;
-        const buffer = await response.buffer();
-        zip.folder(folderName)!.file(fileName, buffer);
-      } catch {
-        // skip files that fail to fetch
-      }
+    if (fetched.length === 0) {
+      return res.status(500).json({ error: 'Could not fetch any certificate files' });
     }
 
-    const zipBuffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+    // Build ZIP
+    const zip = new JSZip();
+    for (const { folder, fileName, buffer } of fetched) {
+      zip.folder(folder)!.file(fileName, buffer);
+    }
+
+    const zipBuffer = await zip.generateAsync({
+      type: 'nodebuffer',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 },
+    });
 
     const zipName = downloadType === 'event'
       ? `${eventName.replace(/\s+/g, '_')}_certificates.zip`
@@ -68,6 +116,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(200).send(zipBuffer);
   } catch (error: any) {
     console.error('Bulk download error:', error);
-    res.status(500).json({ error: 'Failed to prepare bulk download' });
+    // Always return JSON for errors so frontend can parse them
+    res.status(500).json({ error: 'Failed to prepare bulk download: ' + (error.message || 'Unknown error') });
   }
 }

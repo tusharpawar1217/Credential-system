@@ -172,8 +172,14 @@ export default function CertificatesList() {
       });
 
       if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error);
+        // Try to parse JSON error, fall back to status text
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const data = await res.json();
+          throw new Error(data.error || 'Download failed');
+        } else {
+          throw new Error(`Server error (${res.status}): request timed out or failed`);
+        }
       }
 
       // Response is a ZIP blob
