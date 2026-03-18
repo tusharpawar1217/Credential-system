@@ -158,32 +158,64 @@ export default function CertificatesList() {
     }
 
     setActionLoading(true);
-    setActionMessage('Preparing ZIP file, please wait...');
+    setActionMessage('Fetching certificate list...');
     setBulkDownloadLinks([]);
 
     try {
+      // Step 1: get list of URLs from server (fast, no timeout risk)
       const res = await fetch('/api/certificates/bulk-download', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           downloadType: bulkDownloadType,
-          eventName: bulkDownloadEvent
+          eventName: bulkDownloadEvent,
         }),
       });
 
+      const contentType = res.headers.get('content-type') || '';
       if (!res.ok) {
-        // Try to parse JSON error, fall back to status text
-        const contentType = res.headers.get('content-type') || '';
         if (contentType.includes('application/json')) {
           const data = await res.json();
-          throw new Error(data.error || 'Download failed');
-        } else {
-          throw new Error(`Server error (${res.status}): request timed out or failed`);
+          throw new Error(data.error || 'Failed to fetch list');
         }
+        throw new Error(`Server error (${res.status})`);
       }
 
-      // Response is a ZIP blob
-      const blob = await res.blob();
+      const { items, total } = await res.json();
+      if (!items || items.length === 0) throw new Error('No certificates found');
+
+      setActionMessage(`Building ZIP for ${total} certificates in browser...`);
+
+      // Step 2: dynamically import JSZip (client-side only)
+      const JSZip = (await import('jszip')).default;
+      const zip = new JSZip();
+
+      let done = 0;
+      const BATCH = 8;
+
+      for (let i = 0; i < items.length; i += BATCH) {
+        const batch = items.slice(i, i + BATCH);
+        await Promise.allSettled(
+          batch.map(async (item: any) => {
+            try {
+              const r = await fetch(item.url);
+              if (!r.ok) return;
+              const buf = await r.arrayBuffer();
+              zip.folder(item.folder)!.file(item.fileName, buf);
+              done++;
+              setActionMessage(`Downloading ${done} / ${total}...`);
+            } catch {
+              // skip failed files
+            }
+          })
+        );
+      }
+
+      if (done === 0) throw new Error('Could not download any certificate files');
+
+      setActionMessage('Compressing ZIP...');
+      const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+
       const zipName = bulkDownloadType === 'event'
         ? `${bulkDownloadEvent.replace(/\s+/g, '_')}_certificates.zip`
         : 'all_certificates.zip';
@@ -197,8 +229,8 @@ export default function CertificatesList() {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      setActionMessage(`✅ ZIP downloaded: ${zipName}`);
-      setTimeout(() => setActionMessage(''), 5000);
+      setActionMessage(`✅ Downloaded ${done} certificates as ${zipName}`);
+      setTimeout(() => setActionMessage(''), 6000);
     } catch (error: any) {
       setActionMessage(`Error: ${error.message}`);
     } finally {
@@ -925,7 +957,7 @@ export default function CertificatesList() {
                 {actionLoading ? (
                   <>
                     <div className="spinner inline-block"></div>
-                    Building ZIP...
+                    Working...
                   </>
                 ) : (
                   <>

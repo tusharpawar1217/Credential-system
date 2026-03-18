@@ -53,10 +53,10 @@ export default function Login() {
           <div className="text-center mb-8 animate-slide-down">
             <div className="flex items-center justify-center gap-4 mb-4">
               <div className="transform hover:scale-110 transition-transform duration-300">
-                <Image src="/sppu-logo.png" alt="SPPU Logo" width={60} height={60} className="object-contain drop-shadow-lg" />
+                <Image src="/sppu-logo.png" alt="SPPU Logo" width={60} height={60} className="object-contain mix-blend-multiply" />
               </div>
               <div className="transform hover:scale-110 transition-transform duration-300">
-                <Image src="/dot-logo.png" alt="DOT Logo" width={60} height={60} className="object-contain drop-shadow-lg" />
+                <Image src="/dot-logo.png" alt="DOT Logo" width={60} height={60} className="object-contain mix-blend-multiply" />
               </div>
             </div>
             <h1 className="text-3xl font-bold gradient-text mb-2">DOT Certificate Platform</h1>

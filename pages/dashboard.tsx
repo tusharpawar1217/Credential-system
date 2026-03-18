@@ -179,7 +179,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-8">
               <div className="flex items-center gap-3">
-                <Image src="/dot-logo.png" alt="DOT Logo" width={40} height={40} className="object-contain" />
+                <Image src="/dot-logo.png" alt="DOT Logo" width={40} height={40} className="object-contain mix-blend-multiply" />
                 <div>
                   <h1 className="text-xl font-bold gradient-text">DOT Certificate Dashboard</h1>
                   <p className="text-xs text-gray-600">Admin Portal</p>

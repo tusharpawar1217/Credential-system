@@ -38,7 +38,7 @@ export default function Home() {
               alt="SPPU Logo"
               width={72}
               height={72}
-              className="object-contain mix-blend-multiply drop-shadow-md group-hover:scale-110 transition-transform duration-300"
+              className="object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-300"
             />
           </div>
 
@@ -57,7 +57,7 @@ export default function Home() {
               alt="DOT Logo"
               width={72}
               height={72}
-              className="object-contain mix-blend-multiply drop-shadow-md group-hover:scale-110 transition-transform duration-300"
+              className="object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-300"
             />
           </div>
         </div>

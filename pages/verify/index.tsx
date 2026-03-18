@@ -27,7 +27,7 @@ export default function VerifySearch() {
       <nav className="relative z-10 bg-white/80 backdrop-blur-sm shadow-sm">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-            <Image src="/dot-logo.png" alt="DOT Logo" width={40} height={40} className="object-contain" />
+            <Image src="/dot-logo.png" alt="DOT Logo" width={40} height={40} className="object-contain mix-blend-multiply" />
             <div>
               <h1 className="text-lg font-bold text-gray-800">DOT Certificate Platform</h1>
               <p className="text-xs text-gray-600">Verification Portal</p>
