@@ -158,7 +158,7 @@ export default function CertificatesList() {
     }
 
     setActionLoading(true);
-    setActionMessage('');
+    setActionMessage('Preparing ZIP file, please wait...');
     setBulkDownloadLinks([]);
 
     try {
@@ -171,12 +171,28 @@ export default function CertificatesList() {
         }),
       });
 
-      const data = await res.json();
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error);
+      }
 
-      if (!res.ok) throw new Error(data.error);
+      // Response is a ZIP blob
+      const blob = await res.blob();
+      const zipName = bulkDownloadType === 'event'
+        ? `${bulkDownloadEvent.replace(/\s+/g, '_')}_certificates.zip`
+        : 'all_certificates.zip';
 
-      setBulkDownloadLinks(data.certificates);
-      setActionMessage(`Prepared ${data.total} certificates for download`);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = zipName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      setActionMessage(`✅ ZIP downloaded: ${zipName}`);
+      setTimeout(() => setActionMessage(''), 5000);
     } catch (error: any) {
       setActionMessage(`Error: ${error.message}`);
     } finally {
@@ -898,59 +914,25 @@ export default function CertificatesList() {
               <button
                 onClick={handleBulkDownload}
                 disabled={actionLoading}
-                className="w-full px-4 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition disabled:opacity-50"
+                className="w-full px-4 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {actionLoading ? 'Preparing Downloads...' : 'Prepare Downloads'}
+                {actionLoading ? (
+                  <>
+                    <div className="spinner inline-block"></div>
+                    Building ZIP...
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download as ZIP
+                  </>
+                )}
               </button>
-
-              {bulkDownloadLinks.length > 0 && (
-                <div className="mt-6">
-                  <div className="mb-4 p-4 bg-indigo-50 rounded-lg flex items-center justify-between">
-                    <div>
-                      <p className="text-indigo-800 font-semibold">
-                        {bulkDownloadLinks.length} certificates ready for download
-                      </p>
-                      <p className="text-indigo-700 text-sm">
-                        Click individual download buttons or use the download all button
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => {
-                        bulkDownloadLinks.forEach((cert, idx) => {
-                          setTimeout(() => {
-                            const link = document.createElement('a');
-                            link.href = cert.downloadUrl;
-                            link.download = `${cert.credentialId}.pdf`;
-                            link.click();
-                          }, idx * 500);
-                        });
-                      }}
-                      className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm whitespace-nowrap"
-                    >
-                      Download All
-                    </button>
-                  </div>
-
-                  <div className="max-h-96 overflow-y-auto space-y-2">
-                    {bulkDownloadLinks.map((cert) => (
-                      <div key={cert.credentialId} className="bg-gray-50 p-3 rounded border border-gray-200 flex items-center justify-between">
-                        <div className="flex-1 text-sm">
-                          <p className="font-semibold">{cert.name}</p>
-                          <p className="text-gray-600">{cert.eventName} - {cert.grade}</p>
-                          <p className="text-gray-500 text-xs">{cert.credentialId}</p>
-                        </div>
-                        <a
-                          href={cert.downloadUrl}
-                          download={`${cert.credentialId}.pdf`}
-                          className="px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-sm"
-                        >
-                          Download
-                        </a>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <p className="text-xs text-gray-500 mt-3 text-center">
+                Certificates are bundled into a ZIP with event-wise folders and downloaded as a single file.
+              </p>
             </div>
           </div>
         </div>

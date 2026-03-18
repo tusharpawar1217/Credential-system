@@ -1,11 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import clientPromise from '@/lib/mongodb';
-import { createClient } from '@supabase/supabase-js';
+import JSZip from 'jszip';
+import fetch from 'node-fetch';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+export const config = {
+  api: { responseLimit: false },
+};
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -18,43 +18,54 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const client = await clientPromise;
     const db = client.db('dot-certificates');
 
-    // Build query based on download type
     let query: any = {};
-    
     if (downloadType === 'event' && eventName) {
       query.eventName = eventName;
     } else if (downloadType === 'all') {
-      // No filter - get all certificates
+      // no filter
     } else {
       return res.status(400).json({ error: 'Invalid download type or missing event name' });
     }
 
-    // Get all matching certificates
     const certificates = await db.collection('certificates')
       .find(query)
-      .sort({ issueDate: -1 })
+      .sort({ eventName: 1, grade: 1 })
       .toArray();
 
     if (certificates.length === 0) {
       return res.status(404).json({ error: 'No certificates found' });
     }
 
-    // Get download URLs from Supabase
-    const downloadLinks = certificates.map((cert) => {
-      return {
-        credentialId: cert.credentialId,
-        name: cert.name,
-        eventName: cert.eventName,
-        grade: cert.grade,
-        downloadUrl: cert.certificateUrl, // Use the stored certificateUrl directly
-        issueDate: cert.issueDate
-      };
-    });
+    const zip = new JSZip();
 
-    res.status(200).json({
-      total: downloadLinks.length,
-      certificates: downloadLinks
-    });
+    // Build event-wise folder structure inside ZIP
+    for (const cert of certificates) {
+      if (!cert.certificateUrl) continue;
+
+      // Sanitize folder/file names
+      const folderName = cert.eventName.replace(/[/\\?%*:|"<>]/g, '-');
+      const fileName = `${cert.credentialId}_${cert.name.replace(/\s+/g, '_')}.pdf`;
+
+      try {
+        const response = await fetch(cert.certificateUrl);
+        if (!response.ok) continue;
+        const buffer = await response.buffer();
+        zip.folder(folderName)!.file(fileName, buffer);
+      } catch {
+        // skip files that fail to fetch
+      }
+    }
+
+    const zipBuffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+
+    const zipName = downloadType === 'event'
+      ? `${eventName.replace(/\s+/g, '_')}_certificates.zip`
+      : 'all_certificates.zip';
+
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="${zipName}"`);
+    res.setHeader('Content-Length', zipBuffer.length);
+    res.status(200).send(zipBuffer);
   } catch (error: any) {
     console.error('Bulk download error:', error);
     res.status(500).json({ error: 'Failed to prepare bulk download' });

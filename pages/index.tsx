@@ -129,17 +129,32 @@ export default function Home() {
 
           {/* Stats */}
           <div className="grid md:grid-cols-3 gap-6 mb-8 animate-fade-in animation-delay-1000">
-            <div className="card p-6 text-center bg-gradient-to-br from-teal-500 to-green-500 text-white">
-              <div className="text-4xl font-bold mb-2">100%</div>
-              <div className="text-teal-100">Secure & Verified</div>
+            <div className="card p-6 text-center bg-white shadow-md hover:shadow-lg transition-shadow">
+              <div className="bg-gradient-to-br from-teal-100 to-teal-200 w-14 h-14 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+              <div className="text-4xl font-bold text-gray-800 mb-1">100%</div>
+              <div className="text-gray-500 text-sm">Secure & Verified</div>
             </div>
-            <div className="card p-6 text-center bg-gradient-to-br from-blue-500 to-indigo-500 text-white">
-              <div className="text-4xl font-bold mb-2">24/7</div>
-              <div className="text-blue-100">Always Available</div>
+            <div className="card p-6 text-center bg-white shadow-md hover:shadow-lg transition-shadow">
+              <div className="bg-gradient-to-br from-blue-100 to-blue-200 w-14 h-14 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div className="text-4xl font-bold text-gray-800 mb-1">24/7</div>
+              <div className="text-gray-500 text-sm">Always Available</div>
             </div>
-            <div className="card p-6 text-center bg-gradient-to-br from-purple-500 to-pink-500 text-white">
-              <div className="text-4xl font-bold mb-2">Instant</div>
-              <div className="text-purple-100">Verification</div>
+            <div className="card p-6 text-center bg-white shadow-md hover:shadow-lg transition-shadow">
+              <div className="bg-gradient-to-br from-purple-100 to-purple-200 w-14 h-14 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <div className="text-4xl font-bold text-gray-800 mb-1">Instant</div>
+              <div className="text-gray-500 text-sm">Verification</div>
             </div>
           </div>
 
