@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import Footer from '../components/Footer';
 
 export default function Home() {
   return (
@@ -187,25 +188,8 @@ export default function Home() {
         </div>
       </div>
 
-      {/* ── Footer ── */}
-      <footer className="relative z-10 mt-12">
-        <svg viewBox="0 0 1440 50" preserveAspectRatio="none" className="w-full h-10 block" style={{ fill: '#0f766e' }}>
-          <path d="M0,25 C480,50 960,0 1440,25 L1440,50 L0,50 Z" />
-        </svg>
-        <div className="bg-teal-800">
-          <div className="max-w-5xl mx-auto px-4 py-8 text-center">
-            <div className="flex items-center justify-center gap-4 mb-3">
-              <Image src="/sppu-logo.png" alt="SPPU" width={32} height={32} className="object-contain mix-blend-multiply opacity-80" />
-              <Image src="/dot-logo.png" alt="DOT" width={32} height={32} className="object-contain mix-blend-multiply opacity-80" />
-            </div>
-            <p className="text-white font-semibold text-sm">Department of Technology</p>
-            <p className="text-teal-300 text-xs mt-0.5">Savitribai Phule Pune University, Pune</p>
-            <div className="mt-4 pt-4 border-t border-white/10">
-              <p className="text-teal-400 text-xs">© 2026 DOT Certificate Platform. All rights reserved.</p>
-            </div>
-          </div>
-        </div>
-      </footer>
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }

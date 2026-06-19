@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import Footer from '../components/Footer';
 
 interface Certificate {
   _id: string;
@@ -975,6 +976,9 @@ export default function CertificatesList() {
           </div>
         </div>
       )}
+      
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }
