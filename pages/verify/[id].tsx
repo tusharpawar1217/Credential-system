@@ -41,7 +41,7 @@ export default function Verify({ certificate }: VerifyProps) {
         <Navbar variant="public" activeRoute="verify" />
         <div className="flex-1 flex items-center justify-center px-4 py-16">
           <div className="card-glass p-8 sm:p-10 text-center max-w-md w-full">
-            <div className="w-12 h-12 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center mx-auto mb-4 text-red-400">
+            <div className="w-12 h-12 rounded-none bg-red-500/15 border border-red-500/30 flex items-center justify-center mx-auto mb-4 text-red-400">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -79,7 +79,7 @@ export default function Verify({ certificate }: VerifyProps) {
         <div className="card-glass overflow-hidden">
           <div className="px-6 py-5 border-b border-white/[0.08] bg-white/[0.02] flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <div className="w-10 h-10 rounded-none bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -100,7 +100,7 @@ export default function Verify({ certificate }: VerifyProps) {
 
           {/* PDF Viewer */}
           <div className="p-4 sm:p-6 bg-[#050507] framer-dots-bg">
-            <div className="rounded-xl border border-white/[0.1] bg-black overflow-hidden shadow-2xl" style={{ height: '600px' }}>
+            <div className="rounded-none border border-white/[0.1] bg-black overflow-hidden shadow-2xl" style={{ height: '600px' }}>
               <iframe
                 src={certificate.certificateUrl}
                 className="w-full h-full"
@@ -113,7 +113,7 @@ export default function Verify({ certificate }: VerifyProps) {
           <div className="p-6 border-t border-white/[0.08] bg-black/60 flex gap-3 justify-center flex-wrap">
             <button
               onClick={() => setShowVerificationModal(true)}
-              className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-6 py-3 rounded-full transition-all text-sm shadow-[0_0_24px_rgba(16,185,129,0.28)]"
+              className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-6 py-3 rounded-none transition-all text-sm shadow-[0_0_24px_rgba(16,185,129,0.28)]"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -135,7 +135,7 @@ export default function Verify({ certificate }: VerifyProps) {
 
             <button
               onClick={shareOnLinkedIn}
-              className="inline-flex items-center gap-2 bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold px-6 py-3 rounded-full transition-all text-sm shadow-[0_0_24px_rgba(10,102,194,0.35)]"
+              className="inline-flex items-center gap-2 bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold px-6 py-3 rounded-none transition-all text-sm shadow-[0_0_24px_rgba(10,102,194,0.35)]"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
@@ -152,13 +152,13 @@ export default function Verify({ certificate }: VerifyProps) {
             onClick={() => setShowVerificationModal(false)}
           >
             <div
-              className="bg-[#0B0B0D] border border-white/[0.12] rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto"
+              className="bg-[#0B0B0D] border border-white/[0.12] rounded-none shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
               <div className="p-6 border-b border-white/[0.08] bg-emerald-500/[0.06] flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                  <div className="w-10 h-10 rounded-none bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
@@ -170,7 +170,7 @@ export default function Verify({ certificate }: VerifyProps) {
                 </div>
                 <button
                   onClick={() => setShowVerificationModal(false)}
-                  className="p-1.5 rounded-full text-white/50 hover:text-white hover:bg-white/10 transition"
+                  className="p-1.5 rounded-none text-white/50 hover:text-white hover:bg-white/10 transition"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -186,7 +186,7 @@ export default function Verify({ certificate }: VerifyProps) {
                   { label: 'Achievement', value: certificate.grade },
                   { label: 'Issue Date', value: certificate.issueDate },
                 ].map((row) => (
-                  <div key={row.label} className="bg-white/[0.03] border border-white/[0.07] p-3.5 rounded-xl">
+                  <div key={row.label} className="bg-white/[0.03] border border-white/[0.07] p-3.5 rounded-none">
                     <p className="text-[11px] uppercase tracking-wider text-white/45 font-medium mb-0.5">
                       {row.label}
                     </p>
@@ -194,7 +194,7 @@ export default function Verify({ certificate }: VerifyProps) {
                   </div>
                 ))}
 
-                <div className="bg-white/[0.03] border border-white/[0.07] p-3.5 rounded-xl">
+                <div className="bg-white/[0.03] border border-white/[0.07] p-3.5 rounded-none">
                   <p className="text-[11px] uppercase tracking-wider text-white/45 font-medium mb-0.5">
                     Issued By
                   </p>
@@ -202,7 +202,7 @@ export default function Verify({ certificate }: VerifyProps) {
                   <p className="text-xs text-white/55">Savitribai Phule Pune University</p>
                 </div>
 
-                <div className="bg-white/[0.03] border border-white/[0.07] p-3.5 rounded-xl">
+                <div className="bg-white/[0.03] border border-white/[0.07] p-3.5 rounded-none">
                   <p className="text-[11px] uppercase tracking-wider text-white/45 font-medium mb-0.5">
                     Credential ID
                   </p>
@@ -211,7 +211,7 @@ export default function Verify({ certificate }: VerifyProps) {
                   </p>
                 </div>
 
-                <div className="bg-[#0099FF]/10 border border-[#0099FF]/25 p-3.5 rounded-xl">
+                <div className="bg-[#0099FF]/10 border border-[#0099FF]/25 p-3.5 rounded-none">
                   <p className="text-[11px] uppercase tracking-wider text-[#38BDF8] font-medium mb-0.5">
                     Last Verified
                   </p>

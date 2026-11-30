@@ -36,7 +36,7 @@ export default function VerifySearch() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-px bg-gradient-to-r from-transparent via-[#0099FF]/60 to-transparent" />
 
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#0099FF]/15 border border-[#0099FF]/30 mb-5 animate-pulse-glow">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-none bg-[#0099FF]/15 border border-[#0099FF]/30 mb-5 animate-pulse-glow">
               <svg className="w-7 h-7 text-[#0099FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -123,7 +123,7 @@ export default function VerifySearch() {
             ].map((step) => (
               <div
                 key={step.num}
-                className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-white/[0.15] transition-colors"
+                className="p-4 rounded-none bg-white/[0.03] border border-white/[0.07] hover:border-white/[0.15] transition-colors"
               >
                 <span className={`font-mono text-xs font-semibold ${step.color}`}>
                   {step.num}

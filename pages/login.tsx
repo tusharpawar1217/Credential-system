@@ -56,10 +56,10 @@ export default function Login() {
         {/* Brand Header */}
         <div className="text-center mb-8 animate-slide-down">
           <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-2xl bg-white/95 p-2 flex items-center justify-center shadow-lg">
+            <div className="w-12 h-12 rounded-none bg-white/95 p-2 flex items-center justify-center shadow-lg">
               <Image src="/sppu-logo.png" alt="SPPU Logo" width={36} height={36} className="object-contain" />
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-white/95 p-2 flex items-center justify-center shadow-lg">
+            <div className="w-12 h-12 rounded-none bg-white/95 p-2 flex items-center justify-center shadow-lg">
               <Image src="/dot-logo.png" alt="DOT Logo" width={36} height={36} className="object-contain" />
             </div>
           </div>
@@ -76,7 +76,7 @@ export default function Login() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-px bg-gradient-to-r from-transparent via-[#0099FF]/70 to-transparent" />
 
           <div className="text-center mb-6">
-            <div className="w-11 h-11 rounded-xl bg-[#0099FF]/15 border border-[#0099FF]/30 flex items-center justify-center mx-auto mb-3 text-[#0099FF]">
+            <div className="w-11 h-11 rounded-none bg-[#0099FF]/15 border border-[#0099FF]/30 flex items-center justify-center mx-auto mb-3 text-[#0099FF]">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
@@ -86,7 +86,7 @@ export default function Login() {
           </div>
 
           {error && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-300 px-4 py-3 rounded-xl mb-5 text-xs flex items-center gap-2 animate-slide-down">
+            <div className="bg-red-500/10 border border-red-500/30 text-red-300 px-4 py-3 rounded-none mb-5 text-xs flex items-center gap-2 animate-slide-down">
               <svg className="w-4 h-4 flex-shrink-0 text-red-400" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
               </svg>

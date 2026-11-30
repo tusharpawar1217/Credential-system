@@ -206,7 +206,7 @@ export default function Dashboard() {
         {/* Success/Error Message */}
         {message && (
           <div
-            className={`mb-6 rounded-2xl border p-5 animate-slide-down ${
+            className={`mb-6 rounded-none border p-5 animate-slide-down ${
               message.includes('Error')
                 ? 'bg-red-500/10 border-red-500/30 text-red-200'
                 : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
@@ -269,10 +269,10 @@ export default function Dashboard() {
         <div className="card-glass p-6 sm:p-10">
           {/* Primary Tab Switcher */}
           <div className="flex items-center justify-center mb-8">
-            <div className="inline-flex bg-white/[0.04] border border-white/[0.08] rounded-full p-1">
+            <div className="inline-flex bg-white/[0.04] border border-white/[0.08] rounded-none p-1">
               <button
                 onClick={() => setActiveTab('participants')}
-                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
+                className={`px-5 py-2.5 rounded-none text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
                   activeTab === 'participants'
                     ? 'bg-white text-black shadow-sm'
                     : 'text-white/60 hover:text-white'
@@ -282,7 +282,7 @@ export default function Dashboard() {
               </button>
               <button
                 onClick={() => setActiveTab('organizers')}
-                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
+                className={`px-5 py-2.5 rounded-none text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
                   activeTab === 'organizers'
                     ? 'bg-white text-black shadow-sm'
                     : 'text-white/60 hover:text-white'
@@ -298,10 +298,10 @@ export default function Dashboard() {
             <div className="max-w-2xl mx-auto animate-fade-in">
               {/* Sub-tabs */}
               <div className="flex items-center justify-center mb-8">
-                <div className="inline-flex bg-black border border-white/[0.08] rounded-full p-1">
+                <div className="inline-flex bg-black border border-white/[0.08] rounded-none p-1">
                   <button
                     onClick={() => setParticipantSubTab('single')}
-                    className={`px-4 py-2 rounded-full text-xs font-medium transition-all ${
+                    className={`px-4 py-2 rounded-none text-xs font-medium transition-all ${
                       participantSubTab === 'single'
                         ? 'bg-[#0099FF] text-white'
                         : 'text-white/55 hover:text-white'
@@ -311,7 +311,7 @@ export default function Dashboard() {
                   </button>
                   <button
                     onClick={() => setParticipantSubTab('bulk')}
-                    className={`px-4 py-2 rounded-full text-xs font-medium transition-all ${
+                    className={`px-4 py-2 rounded-none text-xs font-medium transition-all ${
                       participantSubTab === 'bulk'
                         ? 'bg-[#0099FF] text-white'
                         : 'text-white/55 hover:text-white'
@@ -544,7 +544,7 @@ export default function Dashboard() {
                       />
                       <label
                         htmlFor="csv-upload"
-                        className="flex items-center justify-center w-full px-6 py-8 border border-dashed border-white/20 rounded-2xl bg-white/[0.02] cursor-pointer hover:border-[#0099FF] hover:bg-[#0099FF]/[0.04] transition-all"
+                        className="flex items-center justify-center w-full px-6 py-8 border border-dashed border-white/20 rounded-none bg-white/[0.02] cursor-pointer hover:border-[#0099FF] hover:bg-[#0099FF]/[0.04] transition-all"
                       >
                         <div className="text-center">
                           <svg className="w-10 h-10 mx-auto text-white/40 mb-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -563,7 +563,7 @@ export default function Dashboard() {
                         </div>
                       </label>
 
-                      <div className="mt-3 p-4 rounded-xl bg-[#0099FF]/[0.06] border border-[#0099FF]/20 text-xs space-y-1">
+                      <div className="mt-3 p-4 rounded-none bg-[#0099FF]/[0.06] border border-[#0099FF]/20 text-xs space-y-1">
                         <p className="font-semibold text-[#38BDF8]">File Format</p>
                         <p className="font-mono text-white/80">Name, Email, Grade</p>
                         <p className="text-white/55">Example: John Doe, john@example.com, Winner</p>
@@ -604,10 +604,10 @@ export default function Dashboard() {
 
               {/* Organizer Sub-tabs */}
               <div className="flex items-center justify-center mb-8">
-                <div className="inline-flex bg-black border border-white/[0.08] rounded-full p-1">
+                <div className="inline-flex bg-black border border-white/[0.08] rounded-none p-1">
                   <button
                     onClick={() => setOrganizerSubTab('single')}
-                    className={`px-4 py-2 rounded-full text-xs font-medium transition-all ${
+                    className={`px-4 py-2 rounded-none text-xs font-medium transition-all ${
                       organizerSubTab === 'single'
                         ? 'bg-violet-500 text-white'
                         : 'text-white/55 hover:text-white'
@@ -617,7 +617,7 @@ export default function Dashboard() {
                   </button>
                   <button
                     onClick={() => setOrganizerSubTab('bulk')}
-                    className={`px-4 py-2 rounded-full text-xs font-medium transition-all ${
+                    className={`px-4 py-2 rounded-none text-xs font-medium transition-all ${
                       organizerSubTab === 'bulk'
                         ? 'bg-violet-500 text-white'
                         : 'text-white/55 hover:text-white'
@@ -778,7 +778,7 @@ export default function Dashboard() {
                     />
                     <label
                       htmlFor="organizer-csv-upload"
-                      className="flex items-center justify-center w-full px-6 py-8 border border-dashed border-white/20 rounded-2xl bg-white/[0.02] cursor-pointer hover:border-violet-400 hover:bg-violet-500/[0.04] transition-all"
+                      className="flex items-center justify-center w-full px-6 py-8 border border-dashed border-white/20 rounded-none bg-white/[0.02] cursor-pointer hover:border-violet-400 hover:bg-violet-500/[0.04] transition-all"
                     >
                       <div className="text-center">
                         <svg className="w-10 h-10 mx-auto text-white/40 mb-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -797,7 +797,7 @@ export default function Dashboard() {
                       </div>
                     </label>
 
-                    <div className="mt-3 p-4 rounded-xl bg-violet-500/[0.07] border border-violet-500/20 text-xs space-y-1">
+                    <div className="mt-3 p-4 rounded-none bg-violet-500/[0.07] border border-violet-500/20 text-xs space-y-1">
                       <p className="font-semibold text-violet-300">File Format</p>
                       <p className="font-mono text-white/80">Name, Email, Role, EventName (optional)</p>
                       <p className="text-white/55">

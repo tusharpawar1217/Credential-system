@@ -19,7 +19,7 @@ const Footer: React.FC = () => {
           {/* Brand Column */}
           <div className="lg:col-span-5 space-y-5">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#0099FF]/15 border border-[#0099FF]/30 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-none bg-[#0099FF]/15 border border-[#0099FF]/30 flex items-center justify-center">
                 <DocumentCheckIcon className="w-5 h-5 text-[#0099FF]" />
               </div>
               <div>
@@ -39,7 +39,7 @@ const Footer: React.FC = () => {
             </p>
 
             {/* Minimal Status Pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-white/65">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-none bg-white/[0.04] border border-white/[0.08] text-xs text-white/65">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               Verification Engine Operational
             </div>
@@ -131,15 +131,15 @@ const Footer: React.FC = () => {
         {/* Security Pills */}
         <div className="border-t border-white/[0.08] pt-8 pb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-white/60">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-none bg-white/[0.04] border border-white/[0.08] text-xs text-white/60">
               <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-400" />
               SSL Encrypted
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-white/60">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-none bg-white/[0.04] border border-white/[0.08] text-xs text-white/60">
               <DocumentCheckIcon className="w-3.5 h-3.5 text-[#0099FF]" />
               Unique Credential IDs
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-white/60">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-none bg-white/[0.04] border border-white/[0.08] text-xs text-white/60">
               QR Tamper Protection
             </span>
           </div>

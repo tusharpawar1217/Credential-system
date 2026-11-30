@@ -42,10 +42,10 @@ export default function Home() {
         {/* ── Hero Section ── */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-16 text-center">
           {/* Announcement Pill */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.1] backdrop-blur-md text-xs font-medium text-white/80 mb-8 animate-slide-down">
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-none bg-white/[0.05] border border-white/[0.1] backdrop-blur-md text-xs font-medium text-white/80 mb-8 animate-slide-down">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping-slow absolute inline-flex h-full w-full rounded-full bg-[#0099FF] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0099FF]" />
+              <span className="animate-ping-slow absolute inline-flex h-full w-full rounded-none bg-[#0099FF] opacity-75" />
+              <span className="relative inline-flex rounded-none h-2 w-2 bg-[#0099FF]" />
             </span>
             <span>Department of Technology · Savitribai Phule Pune University</span>
           </div>
@@ -83,7 +83,7 @@ export default function Home() {
             onSubmit={handleQuickVerify}
             className="max-w-md mx-auto mb-16 animate-slide-up animation-delay-600"
           >
-            <div className="flex items-center p-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] focus-within:border-[#0099FF]/60 focus-within:bg-white/[0.06] transition-all shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
+            <div className="flex items-center p-1.5 rounded-none bg-white/[0.04] border border-white/[0.1] focus-within:border-[#0099FF]/60 focus-within:bg-white/[0.06] transition-all shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
               <svg className="w-4 h-4 text-white/35 ml-3.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
@@ -96,7 +96,7 @@ export default function Home() {
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-full bg-[#0099FF] hover:bg-[#1aa3ff] text-white text-xs font-semibold transition-colors flex-shrink-0"
+                className="px-4 py-2 rounded-none bg-[#0099FF] hover:bg-[#1aa3ff] text-white text-xs font-semibold transition-colors flex-shrink-0"
               >
                 Lookup
               </button>
@@ -107,14 +107,14 @@ export default function Home() {
           <div className="relative max-w-5xl mx-auto animate-slide-up animation-delay-800">
             {/* Ambient Blue Glow Under Canvas */}
             <div
-              className="absolute -inset-6 rounded-[36px] pointer-events-none opacity-60 blur-3xl"
+              className="absolute -inset-6 rounded-none pointer-events-none opacity-60 blur-3xl"
               style={{
                 background:
                   'radial-gradient(ellipse at center, rgba(0, 153, 255, 0.25), rgba(139, 92, 246, 0.12) 55%, transparent 75%)',
               }}
             />
 
-            <div className="relative rounded-3xl border border-white/[0.12] bg-[#0A0A0C]/90 backdrop-blur-2xl overflow-hidden shadow-[0_40px_120px_rgba(0,0,0,0.9)]">
+            <div className="relative rounded-none border border-white/[0.12] bg-[#0A0A0C]/90 backdrop-blur-2xl overflow-hidden shadow-[0_40px_120px_rgba(0,0,0,0.9)]">
               {/* Framer Window Top Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-white/[0.08] bg-white/[0.02]">
                 <div className="flex items-center gap-2">
@@ -127,7 +127,7 @@ export default function Home() {
                 </div>
 
                 {/* Interactive Canvas Mode Switcher */}
-                <div className="flex items-center gap-1 bg-black/60 border border-white/[0.08] rounded-full p-1">
+                <div className="flex items-center gap-1 bg-black/60 border border-white/[0.08] rounded-none p-1">
                   {[
                     { id: 'verify', label: 'Live Verification' },
                     { id: 'qr', label: 'QR & PDF Engine' },
@@ -137,7 +137,7 @@ export default function Home() {
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveCanvasTab(tab.id as CanvasTab)}
-                      className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all ${
+                      className={`px-3 py-1 rounded-none text-[11px] font-medium transition-all ${
                         activeCanvasTab === tab.id
                           ? 'bg-[#0099FF] text-white shadow-[0_0_16px_rgba(0,153,255,0.4)]'
                           : 'text-white/55 hover:text-white'
@@ -160,23 +160,23 @@ export default function Home() {
                   {/* Left: Simulated Selected Framer Artboard Card */}
                   <div className="lg:col-span-7 relative">
                     {/* Framer Selection Outline & Corner Handles */}
-                    <div className="relative rounded-2xl border border-[#0099FF]/60 bg-[#0D0E12] p-6 sm:p-8 shadow-[0_0_50px_rgba(0,153,255,0.12)]">
+                    <div className="relative rounded-none border border-[#0099FF]/60 bg-[#0D0E12] p-6 sm:p-8 shadow-[0_0_50px_rgba(0,153,255,0.12)]">
                       {/* Dimension Tag */}
-                      <div className="absolute -top-3 left-4 px-2.5 py-0.5 rounded-full bg-[#0099FF] text-[10px] font-mono font-semibold text-white shadow">
+                      <div className="absolute -top-3 left-4 px-2.5 py-0.5 rounded-none bg-[#0099FF] text-[10px] font-mono font-semibold text-white shadow">
                         Credential Frame · Verified
                       </div>
                       {/* Corner Handles */}
-                      <span className="absolute -top-1 -left-1 w-2 h-2 bg-white border border-[#0099FF] rounded-[1px]" />
-                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-white border border-[#0099FF] rounded-[1px]" />
-                      <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border border-[#0099FF] rounded-[1px]" />
-                      <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border border-[#0099FF] rounded-[1px]" />
+                      <span className="absolute -top-1 -left-1 w-2 h-2 bg-white border border-[#0099FF] rounded-none" />
+                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-white border border-[#0099FF] rounded-none" />
+                      <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border border-[#0099FF] rounded-none" />
+                      <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border border-[#0099FF] rounded-none" />
 
                       <div className="flex items-center justify-between gap-4 mb-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center">
+                          <div className="w-10 h-10 rounded-none bg-white p-1.5 flex items-center justify-center">
                             <Image src="/sppu-logo.png" alt="SPPU Logo" width={28} height={28} className="object-contain" />
                           </div>
-                          <div className="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center">
+                          <div className="w-10 h-10 rounded-none bg-white p-1.5 flex items-center justify-center">
                             <Image src="/dot-logo.png" alt="DOT Logo" width={28} height={28} className="object-contain" />
                           </div>
                           <div>
@@ -202,11 +202,11 @@ export default function Home() {
                             </h3>
                           </div>
                           <div className="grid grid-cols-2 gap-3 pt-2">
-                            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                            <div className="p-3 rounded-none bg-white/[0.03] border border-white/[0.07]">
                               <p className="text-[10px] text-white/45 uppercase">Recipient</p>
                               <p className="text-sm font-semibold text-white mt-0.5">Aarav Deshmukh</p>
                             </div>
-                            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                            <div className="p-3 rounded-none bg-white/[0.03] border border-white/[0.07]">
                               <p className="text-[10px] text-white/45 uppercase">Achievement</p>
                               <p className="text-sm font-semibold text-[#38BDF8] mt-0.5">First Prize · Technical</p>
                             </div>
@@ -220,12 +220,12 @@ export default function Home() {
 
                       {activeCanvasTab === 'qr' && (
                         <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
-                          <div className="w-28 h-28 rounded-2xl bg-white p-2.5 flex-shrink-0 flex items-center justify-center shadow-lg">
+                          <div className="w-28 h-28 rounded-none bg-white p-2.5 flex-shrink-0 flex items-center justify-center shadow-lg">
                             <div className="w-full h-full grid grid-cols-5 gap-1">
                               {Array.from({ length: 25 }).map((_, i) => (
                                 <div
                                   key={i}
-                                  className={`rounded-[2px] ${
+                                  className={`rounded-none ${
                                     [0, 1, 2, 4, 5, 10, 12, 14, 16, 18, 20, 21, 22, 24, 6, 8].includes(i)
                                       ? 'bg-black'
                                       : 'bg-black/15'
@@ -249,8 +249,8 @@ export default function Home() {
 
                       {activeCanvasTab === 'linkedin' && (
                         <div className="space-y-4 py-1">
-                          <div className="flex items-center gap-3 p-3.5 rounded-xl bg-[#0A66C2]/15 border border-[#0A66C2]/40">
-                            <div className="w-9 h-9 rounded-lg bg-[#0A66C2] flex items-center justify-center text-white font-bold text-sm">
+                          <div className="flex items-center gap-3 p-3.5 rounded-none bg-[#0A66C2]/15 border border-[#0A66C2]/40">
+                            <div className="w-9 h-9 rounded-none bg-[#0A66C2] flex items-center justify-center text-white font-bold text-sm">
                               in
                             </div>
                             <div>
@@ -263,11 +263,11 @@ export default function Home() {
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-3 text-xs">
-                            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                            <div className="p-3 rounded-none bg-white/[0.03] border border-white/[0.07]">
                               <span className="text-white/40 block">Issuing Organization</span>
                               <span className="text-white font-medium">Savitribai Phule Pune University</span>
                             </div>
-                            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                            <div className="p-3 rounded-none bg-white/[0.03] border border-white/[0.07]">
                               <span className="text-white/40 block">Credential ID</span>
                               <span className="font-mono text-[#38BDF8]">DOT-SPPU-94A2F1C0</span>
                             </div>
@@ -279,7 +279,7 @@ export default function Home() {
 
                   {/* Right: Inspector Properties Panel */}
                   <div className="lg:col-span-5 space-y-3">
-                    <div className="rounded-2xl bg-black/70 border border-white/[0.08] p-5 space-y-4">
+                    <div className="rounded-none bg-black/70 border border-white/[0.08] p-5 space-y-4">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold uppercase tracking-wider text-white/45">
                           Inspector
@@ -365,7 +365,7 @@ export default function Home() {
                 style={{ background: 'rgba(0, 153, 255, 0.16)' }}
               />
               <div className="flex items-center justify-between mb-6">
-                <div className="w-11 h-11 rounded-xl bg-[#0099FF]/15 border border-[#0099FF]/30 flex items-center justify-center text-[#0099FF]">
+                <div className="w-11 h-11 rounded-none bg-[#0099FF]/15 border border-[#0099FF]/30 flex items-center justify-center text-[#0099FF]">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
@@ -381,7 +381,7 @@ export default function Home() {
               </p>
 
               {/* Mini Terminal UI */}
-              <div className="rounded-2xl bg-black border border-white/[0.08] p-4 font-mono text-xs space-y-2">
+              <div className="rounded-none bg-black border border-white/[0.08] p-4 font-mono text-xs space-y-2">
                 <div className="flex items-center justify-between text-white/50">
                   <span>GET /verify/DOT-SPPU-4F8B21A9</span>
                   <span className="text-emerald-400">200 OK</span>
@@ -389,7 +389,7 @@ export default function Home() {
                 <div className="h-px bg-white/[0.06]" />
                 <div className="flex items-center justify-between text-white/80">
                   <span>Status: Authentic · SPPU DOT</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px]">
+                  <span className="px-2 py-0.5 rounded-none bg-emerald-500/15 text-emerald-400 text-[10px]">
                     Verified ✓
                   </span>
                 </div>
@@ -403,7 +403,7 @@ export default function Home() {
                 style={{ background: 'rgba(16, 185, 129, 0.14)' }}
               />
               <div className="flex items-center justify-between mb-6">
-                <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <div className="w-11 h-11 rounded-none bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
@@ -419,11 +419,11 @@ export default function Home() {
               </p>
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                <div className="p-3 rounded-none bg-white/[0.03] border border-white/[0.07]">
                   <span className="text-white/40 block text-[10px]">Collision Rate</span>
                   <span className="font-mono text-white font-semibold">0.00%</span>
                 </div>
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                <div className="p-3 rounded-none bg-white/[0.03] border border-white/[0.07]">
                   <span className="text-white/40 block text-[10px]">Audit Integrity</span>
                   <span className="font-mono text-emerald-400 font-semibold">Enforced</span>
                 </div>
@@ -432,7 +432,7 @@ export default function Home() {
 
             {/* Bento Card 3 (4 cols) */}
             <div className="md:col-span-4 bento-card p-7 group">
-              <div className="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400 mb-5">
+              <div className="w-10 h-10 rounded-none bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400 mb-5">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                 </svg>
@@ -447,7 +447,7 @@ export default function Home() {
 
             {/* Bento Card 4 (4 cols) */}
             <div className="md:col-span-4 bento-card p-7 group">
-              <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-5">
+              <div className="w-10 h-10 rounded-none bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-5">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
@@ -462,7 +462,7 @@ export default function Home() {
 
             {/* Bento Card 5 (4 cols) */}
             <div className="md:col-span-4 bento-card p-7 group">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-5">
+              <div className="w-10 h-10 rounded-none bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-5">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
@@ -559,7 +559,7 @@ export default function Home() {
 
         {/* ── Pre-Footer Glow CTA ── */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
-          <div className="relative rounded-3xl border border-white/[0.12] bg-[#090A0E] p-10 sm:p-16 text-center overflow-hidden">
+          <div className="relative rounded-none border border-white/[0.12] bg-[#090A0E] p-10 sm:p-16 text-center overflow-hidden">
             <div
               className="absolute inset-0 pointer-events-none"
               style={{

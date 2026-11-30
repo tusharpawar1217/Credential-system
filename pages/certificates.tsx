@@ -339,20 +339,20 @@ export default function CertificatesList() {
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 onClick={() => setShowDuplicateModal(true)}
-                className="px-4 py-2 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30 hover:bg-violet-500/25 text-xs font-medium flex items-center gap-1.5 transition"
+                className="px-4 py-2 rounded-none bg-violet-500/15 text-violet-300 border border-violet-500/30 hover:bg-violet-500/25 text-xs font-medium flex items-center gap-1.5 transition"
               >
                 Find Duplicates
               </button>
               <button
                 onClick={() => setShowBulkDownloadModal(true)}
-                className="px-4 py-2 rounded-full bg-[#0099FF]/15 text-[#38BDF8] border border-[#0099FF]/30 hover:bg-[#0099FF]/25 text-xs font-medium flex items-center gap-1.5 transition"
+                className="px-4 py-2 rounded-none bg-[#0099FF]/15 text-[#38BDF8] border border-[#0099FF]/30 hover:bg-[#0099FF]/25 text-xs font-medium flex items-center gap-1.5 transition"
               >
                 Bulk Download
               </button>
-              <div className="flex bg-white/[0.04] border border-white/[0.08] rounded-full p-1">
+              <div className="flex bg-white/[0.04] border border-white/[0.08] rounded-none p-1">
                 <button
                   onClick={() => setViewMode('grouped')}
-                  className={`px-3.5 py-1 rounded-full text-xs font-medium transition ${
+                  className={`px-3.5 py-1 rounded-none text-xs font-medium transition ${
                     viewMode === 'grouped' ? 'bg-white text-black' : 'text-white/60 hover:text-white'
                   }`}
                 >
@@ -360,7 +360,7 @@ export default function CertificatesList() {
                 </button>
                 <button
                   onClick={() => setViewMode('table')}
-                  className={`px-3.5 py-1 rounded-full text-xs font-medium transition ${
+                  className={`px-3.5 py-1 rounded-none text-xs font-medium transition ${
                     viewMode === 'table' ? 'bg-white text-black' : 'text-white/60 hover:text-white'
                   }`}
                 >
@@ -369,7 +369,7 @@ export default function CertificatesList() {
               </div>
               <button
                 onClick={fetchCertificates}
-                className="px-3.5 py-2 rounded-full bg-white/[0.05] border border-white/[0.1] text-white/75 hover:text-white text-xs font-medium flex items-center gap-1.5 transition"
+                className="px-3.5 py-2 rounded-none bg-white/[0.05] border border-white/[0.1] text-white/75 hover:text-white text-xs font-medium flex items-center gap-1.5 transition"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -420,7 +420,7 @@ export default function CertificatesList() {
                         {certs.map((cert) => (
                           <div
                             key={cert._id}
-                            className="rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-white/[0.18] p-4 transition"
+                            className="rounded-none bg-[#111111] border border-white/[0.08] hover:border-white/[0.18] p-4 transition"
                           >
                             <div className="mb-2">
                               <h3 className="font-semibold text-white text-sm">{cert.name}</h3>
@@ -441,7 +441,7 @@ export default function CertificatesList() {
                                 href={`/verify/${cert.credentialId}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-center bg-[#0099FF]/15 text-[#38BDF8] border border-[#0099FF]/30 hover:bg-[#0099FF]/25 px-3 py-1.5 rounded-full text-xs font-medium transition"
+                                className="text-center bg-[#0099FF]/15 text-[#38BDF8] border border-[#0099FF]/30 hover:bg-[#0099FF]/25 px-3 py-1.5 rounded-none text-xs font-medium transition"
                               >
                                 Verify
                               </a>
@@ -449,19 +449,19 @@ export default function CertificatesList() {
                                 href={cert.certificateUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-center bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 px-3 py-1.5 rounded-full text-xs font-medium transition"
+                                className="text-center bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 px-3 py-1.5 rounded-none text-xs font-medium transition"
                               >
                                 Download
                               </a>
                               <button
                                 onClick={() => openResendModal(cert)}
-                                className="text-center bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 px-3 py-1.5 rounded-full text-xs font-medium transition"
+                                className="text-center bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 px-3 py-1.5 rounded-none text-xs font-medium transition"
                               >
                                 Resend
                               </button>
                               <button
                                 onClick={() => openDeleteModal(cert)}
-                                className="text-center bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25 px-3 py-1.5 rounded-full text-xs font-medium transition"
+                                className="text-center bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25 px-3 py-1.5 rounded-none text-xs font-medium transition"
                               >
                                 Delete
                               </button>
@@ -555,7 +555,7 @@ export default function CertificatesList() {
       {/* Action Message Toast */}
       {actionMessage && (
         <div
-          className={`fixed top-20 right-4 z-50 px-4 py-3 rounded-xl border shadow-2xl animate-slide-down text-xs font-medium ${
+          className={`fixed top-20 right-4 z-50 px-4 py-3 rounded-none border shadow-2xl animate-slide-down text-xs font-medium ${
             actionMessage.includes('Error')
               ? 'bg-red-950/90 border-red-500/40 text-red-200'
               : 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
@@ -573,7 +573,7 @@ export default function CertificatesList() {
       {/* Resend Email Modal */}
       {showResendModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
-          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-3xl shadow-2xl max-w-md w-full animate-slide-up overflow-hidden">
+          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-none shadow-2xl max-w-md w-full animate-slide-up overflow-hidden">
             <div className="p-6 border-b border-white/[0.08] flex items-center justify-between">
               <h3 className="font-display text-lg font-bold text-white">Resend Certificate</h3>
               <button
@@ -584,7 +584,7 @@ export default function CertificatesList() {
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs space-y-1 text-white/75">
+              <div className="p-4 rounded-none bg-white/[0.03] border border-white/[0.08] text-xs space-y-1 text-white/75">
                 <p><span className="text-white/45">Recipient:</span> {selectedCertificate?.name}</p>
                 <p><span className="text-white/45">Event:</span> {selectedCertificate?.eventName}</p>
                 <p><span className="text-white/45">Current Email:</span> {selectedCertificate?.email}</p>
@@ -626,7 +626,7 @@ export default function CertificatesList() {
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
-          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-3xl shadow-2xl max-w-md w-full animate-slide-up overflow-hidden">
+          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-none shadow-2xl max-w-md w-full animate-slide-up overflow-hidden">
             <div className="p-6 border-b border-white/[0.08] flex items-center justify-between">
               <h3 className="font-display text-lg font-bold text-white">Delete Certificate</h3>
               <button
@@ -637,7 +637,7 @@ export default function CertificatesList() {
               </button>
             </div>
             <div className="p-6 space-y-5">
-              <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-200 space-y-1">
+              <div className="p-4 rounded-none bg-red-500/10 border border-red-500/25 text-xs text-red-200 space-y-1">
                 <p className="font-semibold text-red-300 mb-2">This action cannot be undone.</p>
                 <p>Recipient: {selectedCertificate?.name}</p>
                 <p>Email: {selectedCertificate?.email}</p>
@@ -668,7 +668,7 @@ export default function CertificatesList() {
       {/* Duplicate Detection Modal */}
       {showDuplicateModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-3xl shadow-2xl max-w-3xl w-full my-8 animate-slide-up overflow-hidden">
+          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-none shadow-2xl max-w-3xl w-full my-8 animate-slide-up overflow-hidden">
             <div className="p-6 border-b border-white/[0.08] flex items-center justify-between">
               <h3 className="font-display text-lg font-bold text-white">Find Duplicate Certificates</h3>
               <button
@@ -720,7 +720,7 @@ export default function CertificatesList() {
 
               {duplicateResults && (
                 <div className="mt-4 space-y-4">
-                  <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/25 text-xs">
+                  <div className="p-4 rounded-none bg-violet-500/10 border border-violet-500/25 text-xs">
                     <p className="text-violet-200 font-semibold">
                       Found {duplicateResults.total} matching certificates ({duplicateResults.duplicateGroups.length} duplicate groups)
                     </p>
@@ -729,12 +729,12 @@ export default function CertificatesList() {
                   {duplicateResults.duplicateGroups.length > 0 && (
                     <div className="space-y-3 max-h-80 overflow-y-auto">
                       {duplicateResults.duplicateGroups.map((group: any[], idx: number) => (
-                        <div key={idx} className="border border-red-500/30 rounded-xl p-4 bg-red-500/5 space-y-2">
+                        <div key={idx} className="border border-red-500/30 rounded-none p-4 bg-red-500/5 space-y-2">
                           <p className="text-xs font-semibold text-red-300">
                             Duplicate Group {idx + 1} ({group.length} certificates)
                           </p>
                           {group.map((cert: any) => (
-                            <div key={cert._id} className="bg-black/60 p-3 rounded-lg border border-white/[0.07] text-xs space-y-0.5 text-white/75">
+                            <div key={cert._id} className="bg-black/60 p-3 rounded-none border border-white/[0.07] text-xs space-y-0.5 text-white/75">
                               <p className="font-mono text-[#38BDF8]">{cert.credentialId}</p>
                               <p>{cert.name} · {cert.email}</p>
                               <p className="text-white/45">{cert.eventName} · {cert.grade} · {cert.issueDate}</p>
@@ -751,7 +751,7 @@ export default function CertificatesList() {
                         All Matching Results
                       </h4>
                       {duplicateResults.allResults.map((cert: any) => (
-                        <div key={cert._id} className="bg-white/[0.03] p-3 rounded-xl border border-white/[0.07] text-xs text-white/75">
+                        <div key={cert._id} className="bg-white/[0.03] p-3 rounded-none border border-white/[0.07] text-xs text-white/75">
                           <span className="font-mono text-[#38BDF8]">{cert.credentialId}</span> · {cert.name} ({cert.email}) · {cert.eventName}
                         </div>
                       ))}
@@ -767,7 +767,7 @@ export default function CertificatesList() {
       {/* Bulk Download Modal */}
       {showBulkDownloadModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-3xl shadow-2xl max-w-lg w-full my-8 animate-slide-up overflow-hidden">
+          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-none shadow-2xl max-w-lg w-full my-8 animate-slide-up overflow-hidden">
             <div className="p-6 border-b border-white/[0.08] flex items-center justify-between">
               <h3 className="font-display text-lg font-bold text-white">Bulk Download Certificates</h3>
               <button

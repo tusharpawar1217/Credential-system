@@ -159,7 +159,7 @@ export default function Statistics() {
                   }
                   onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
                   onMouseLeave={hideTooltip}
-                  className="flex items-center gap-3 w-full hover:bg-white/[0.04] p-3 rounded-xl transition text-left border border-white/[0.06]"
+                  className="flex items-center gap-3 w-full hover:bg-white/[0.04] p-3 rounded-none transition text-left border border-white/[0.06]"
                 >
                   <div
                     className="w-3.5 h-3.5 rounded-full flex-shrink-0"
@@ -202,7 +202,7 @@ export default function Statistics() {
               onMouseEnter={(e) => showTooltip(e, event.eventName, event.count)}
               onMouseLeave={hideTooltip}
               onMouseMove={(e) => showTooltip(e, event.eventName, event.count)}
-              className="group w-full text-left hover:bg-white/[0.03] p-4 rounded-2xl transition border border-white/[0.07] hover:border-[#0099FF]/40"
+              className="group w-full text-left hover:bg-white/[0.03] p-4 rounded-none transition border border-white/[0.07] hover:border-[#0099FF]/40"
             >
               <div className="flex items-center justify-between mb-2.5">
                 <span className="font-semibold text-white text-sm sm:text-base group-hover:text-[#38BDF8] transition-colors">
@@ -217,9 +217,9 @@ export default function Statistics() {
                   </span>
                 </div>
               </div>
-              <div className="relative h-6 bg-white/[0.05] rounded-full overflow-hidden">
+              <div className="relative h-6 bg-white/[0.05] rounded-none overflow-hidden">
                 <div
-                  className="absolute top-0 left-0 h-full bg-gradient-to-r from-[#0099FF] to-[#38BDF8] rounded-full transition-all duration-700"
+                  className="absolute top-0 left-0 h-full bg-gradient-to-r from-[#0099FF] to-[#38BDF8] rounded-none transition-all duration-700"
                   style={{ width: `${(event.count / maxCount) * 100}%` }}
                 />
                 <div className="absolute inset-0 flex items-center justify-end pr-3">
@@ -279,7 +279,7 @@ export default function Statistics() {
                 <div className="text-sm font-mono font-bold text-white">{event.count}</div>
                 <div className="w-full flex flex-col justify-end relative" style={{ height: '180px' }}>
                   <div
-                    className={`w-full bg-gradient-to-t ${color} rounded-t-lg transition-all duration-700`}
+                    className={`w-full bg-gradient-to-t ${color} rounded-none transition-all duration-700`}
                     style={{
                       height: `${Math.max(heightPercent, 10)}%`,
                       minHeight: '18px',
@@ -319,10 +319,10 @@ export default function Statistics() {
 
           {/* Tab Switcher */}
           <div className="flex items-center justify-center mb-6">
-            <div className="inline-flex bg-white/[0.04] border border-white/[0.08] rounded-full p-1">
+            <div className="inline-flex bg-white/[0.04] border border-white/[0.08] rounded-none p-1">
               <button
                 onClick={() => setActiveTab('participants')}
-                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
+                className={`px-5 py-2 rounded-none text-xs sm:text-sm font-semibold transition-all ${
                   activeTab === 'participants'
                     ? 'bg-white text-black'
                     : 'text-white/60 hover:text-white'
@@ -332,7 +332,7 @@ export default function Statistics() {
               </button>
               <button
                 onClick={() => setActiveTab('organizers')}
-                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
+                className={`px-5 py-2 rounded-none text-xs sm:text-sm font-semibold transition-all ${
                   activeTab === 'organizers'
                     ? 'bg-white text-black'
                     : 'text-white/60 hover:text-white'
@@ -344,7 +344,7 @@ export default function Statistics() {
           </div>
 
           {/* Filters */}
-          <div className="rounded-2xl bg-white/[0.02] border border-white/[0.08] p-5 mb-8">
+          <div className="rounded-none bg-white/[0.02] border border-white/[0.08] p-5 mb-8">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-white/50 mb-4">
               Filters &amp; Visualization
             </h3>
@@ -533,7 +533,7 @@ export default function Statistics() {
       {/* Tooltip */}
       {tooltip.show && (
         <div
-          className="fixed z-50 bg-[#111111] border border-white/15 text-white px-3 py-2 rounded-xl shadow-2xl pointer-events-none"
+          className="fixed z-50 bg-[#111111] border border-white/15 text-white px-3 py-2 rounded-none shadow-2xl pointer-events-none"
           style={{
             left: `${tooltip.x}px`,
             top: `${tooltip.y}px`,
