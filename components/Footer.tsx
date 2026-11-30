@@ -166,18 +166,17 @@ const Footer: React.FC = () => {
                 <MapPinIcon className="w-5 h-5 text-teal-400 mt-0.5 flex-shrink-0" />
                 <div className="text-gray-300 text-sm leading-relaxed">
                   Department of Technology<br />
-                  IIT Campus, Technology Park<br />
-                  Mumbai, Maharashtra 400076
+                  SPPU, Pune 411007
                 </div>
               </div>
               
               <div className="flex items-center space-x-3">
                 <PhoneIcon className="w-5 h-5 text-teal-400 flex-shrink-0" />
                 <a 
-                  href="tel:+919876543210" 
+                  href="tel:+918485833673" 
                   className="text-gray-300 hover:text-teal-400 transition-colors duration-200 text-sm"
                 >
-                  +91 98765 43210
+                  +91 8485833673
                 </a>
               </div>
               
