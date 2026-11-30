@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import Link from 'next/link';
+import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
 interface Certificate {
@@ -39,8 +39,7 @@ export default function CertificatesList() {
 
   useEffect(() => {
     fetchCertificates();
-    
-    // Check for event query parameter
+
     const eventParam = router.query.event as string;
     if (eventParam) {
       setFilterEvent(eventParam);
@@ -59,7 +58,7 @@ export default function CertificatesList() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           certificateId: selectedCertificate._id,
-          newEmail: newEmail
+          newEmail: newEmail,
         }),
       });
 
@@ -70,7 +69,7 @@ export default function CertificatesList() {
       setActionMessage('Email resent successfully!');
       setShowResendModal(false);
       setNewEmail('');
-      fetchCertificates(); // Refresh list
+      fetchCertificates();
     } catch (error: any) {
       setActionMessage(`Error: ${error.message}`);
     } finally {
@@ -89,7 +88,7 @@ export default function CertificatesList() {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          certificateId: selectedCertificate._id
+          certificateId: selectedCertificate._id,
         }),
       });
 
@@ -99,7 +98,7 @@ export default function CertificatesList() {
 
       setActionMessage('Certificate deleted successfully!');
       setShowDeleteModal(false);
-      fetchCertificates(); // Refresh list
+      fetchCertificates();
     } catch (error: any) {
       setActionMessage(`Error: ${error.message}`);
     } finally {
@@ -135,7 +134,7 @@ export default function CertificatesList() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           searchField: duplicateSearchField,
-          searchValue: duplicateSearchValue
+          searchValue: duplicateSearchValue,
         }),
       });
 
@@ -144,7 +143,9 @@ export default function CertificatesList() {
       if (!res.ok) throw new Error(data.error);
 
       setDuplicateResults(data);
-      setActionMessage(`Found ${data.total} matching certificates with ${data.duplicateGroups.length} duplicate groups`);
+      setActionMessage(
+        `Found ${data.total} matching certificates with ${data.duplicateGroups.length} duplicate groups`
+      );
     } catch (error: any) {
       setActionMessage(`Error: ${error.message}`);
     } finally {
@@ -163,7 +164,6 @@ export default function CertificatesList() {
     setBulkDownloadLinks([]);
 
     try {
-      // Step 1: get list of URLs from server (fast, no timeout risk)
       const res = await fetch('/api/certificates/bulk-download', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -187,7 +187,6 @@ export default function CertificatesList() {
 
       setActionMessage(`Building ZIP for ${total} certificates in browser...`);
 
-      // Step 2: dynamically import JSZip (client-side only)
       const JSZip = (await import('jszip')).default;
       const zip = new JSZip();
 
@@ -215,11 +214,16 @@ export default function CertificatesList() {
       if (done === 0) throw new Error('Could not download any certificate files');
 
       setActionMessage('Compressing ZIP...');
-      const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+      const blob = await zip.generateAsync({
+        type: 'blob',
+        compression: 'DEFLATE',
+        compressionOptions: { level: 6 },
+      });
 
-      const zipName = bulkDownloadType === 'event'
-        ? `${bulkDownloadEvent.replace(/\s+/g, '_')}_certificates.zip`
-        : 'all_certificates.zip';
+      const zipName =
+        bulkDownloadType === 'event'
+          ? `${bulkDownloadEvent.replace(/\s+/g, '_')}_certificates.zip`
+          : 'all_certificates.zip';
 
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -230,7 +234,7 @@ export default function CertificatesList() {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      setActionMessage(`✅ Downloaded ${done} certificates as ${zipName}`);
+      setActionMessage(`Downloaded ${done} certificates as ${zipName}`);
       setTimeout(() => setActionMessage(''), 6000);
     } catch (error: any) {
       setActionMessage(`Error: ${error.message}`);
@@ -243,9 +247,9 @@ export default function CertificatesList() {
     try {
       const res = await fetch('/api/certificates/list');
       const data = await res.json();
-      
+
       if (!res.ok) throw new Error(data.error);
-      
+
       setCertificates(data.certificates);
     } catch (error: any) {
       console.error('Error fetching certificates:', error);
@@ -259,20 +263,19 @@ export default function CertificatesList() {
     router.push('/login');
   };
 
-  const filteredCertificates = certificates.filter(cert => {
-    const matchesSearch = 
+  const filteredCertificates = certificates.filter((cert) => {
+    const matchesSearch =
       cert.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       cert.credentialId.toLowerCase().includes(searchTerm.toLowerCase()) ||
       cert.email.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     const matchesEvent = !filterEvent || cert.eventName === filterEvent;
-    
+
     return matchesSearch && matchesEvent;
   });
 
-  const uniqueEvents = Array.from(new Set(certificates.map(c => c.eventName)));
+  const uniqueEvents = Array.from(new Set(certificates.map((c) => c.eventName)));
 
-  // Group certificates by event and grade
   const groupedByEvent = filteredCertificates.reduce((acc, cert) => {
     if (!acc[cert.eventName]) {
       acc[cert.eventName] = {};
@@ -290,103 +293,85 @@ export default function CertificatesList() {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   };
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <nav className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center space-x-6">
-            <h1 className="text-xl font-bold">DOT Certificate Management</h1>
-            <Link href="/dashboard" className="text-blue-600 hover:text-blue-800">
-              Dashboard
-            </Link>
-            <Link href="/certificates" className="text-blue-600 hover:text-blue-800 font-semibold">
-              All Certificates
-            </Link>
-            <Link href="/statistics" className="text-blue-600 hover:text-blue-800">
-              Statistics
-            </Link>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
-          >
-            Logout
-          </button>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-black text-white flex flex-col relative overflow-x-hidden">
+      <Navbar variant="admin" activeRoute="certificates" onLogout={handleLogout} />
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-          <div className="flex flex-col md:flex-row gap-4 mb-6">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+        {/* Top Controls Card */}
+        <div className="card-glass p-6 mb-6">
+          <div className="flex flex-col md:flex-row gap-4 mb-5">
             <div className="flex-1">
               <input
                 type="text"
                 placeholder="Search by name, email, or credential ID..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="input-field text-sm"
               />
             </div>
             <div className="w-full md:w-64">
               <select
                 value={filterEvent}
                 onChange={(e) => setFilterEvent(e.target.value)}
-                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="select-field text-sm"
               >
                 <option value="">All Events</option>
-                {uniqueEvents.map(event => (
-                  <option key={event} value={event}>{event}</option>
+                {uniqueEvents.map((event) => (
+                  <option key={event} value={event}>
+                    {event}
+                  </option>
                 ))}
               </select>
             </div>
           </div>
 
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-gray-600">
-              Showing {filteredCertificates.length} of {certificates.length} certificates
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="text-xs sm:text-sm text-white/55">
+              Showing <span className="text-white font-semibold">{filteredCertificates.length}</span> of{' '}
+              <span className="text-white font-semibold">{certificates.length}</span> certificates
             </p>
-            <div className="flex items-center gap-4">
+
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 onClick={() => setShowDuplicateModal(true)}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center text-sm"
+                className="px-4 py-2 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30 hover:bg-violet-500/25 text-xs font-medium flex items-center gap-1.5 transition"
               >
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
                 Find Duplicates
               </button>
               <button
                 onClick={() => setShowBulkDownloadModal(true)}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center text-sm"
+                className="px-4 py-2 rounded-full bg-[#0099FF]/15 text-[#38BDF8] border border-[#0099FF]/30 hover:bg-[#0099FF]/25 text-xs font-medium flex items-center gap-1.5 transition"
               >
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
                 Bulk Download
               </button>
-              <div className="flex bg-gray-200 rounded-lg p-1">
+              <div className="flex bg-white/[0.04] border border-white/[0.08] rounded-full p-1">
                 <button
                   onClick={() => setViewMode('grouped')}
-                  className={`px-4 py-1 rounded ${viewMode === 'grouped' ? 'bg-white shadow' : ''}`}
+                  className={`px-3.5 py-1 rounded-full text-xs font-medium transition ${
+                    viewMode === 'grouped' ? 'bg-white text-black' : 'text-white/60 hover:text-white'
+                  }`}
                 >
                   Grouped
                 </button>
                 <button
                   onClick={() => setViewMode('table')}
-                  className={`px-4 py-1 rounded ${viewMode === 'table' ? 'bg-white shadow' : ''}`}
+                  className={`px-3.5 py-1 rounded-full text-xs font-medium transition ${
+                    viewMode === 'table' ? 'bg-white text-black' : 'text-white/60 hover:text-white'
+                  }`}
                 >
                   Table
                 </button>
               </div>
               <button
                 onClick={fetchCertificates}
-                className="text-blue-600 hover:text-blue-800 flex items-center"
+                className="px-3.5 py-2 rounded-full bg-white/[0.05] border border-white/[0.1] text-white/75 hover:text-white text-xs font-medium flex items-center gap-1.5 transition"
               >
-                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
                 Refresh
@@ -396,66 +381,67 @@ export default function CertificatesList() {
         </div>
 
         {loading ? (
-          <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            <p className="mt-4 text-gray-600">Loading certificates...</p>
+          <div className="text-center py-16">
+            <div className="spinner mx-auto" />
+            <p className="mt-4 text-sm text-white/55">Loading certificates...</p>
           </div>
         ) : filteredCertificates.length === 0 ? (
-          <div className="bg-white rounded-lg shadow-md p-12 text-center">
-            <svg className="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <h3 className="text-xl font-semibold text-gray-700 mb-2">No certificates found</h3>
-            <p className="text-gray-500">Try adjusting your search or filters</p>
+          <div className="bento-card p-12 text-center">
+            <h3 className="font-display text-lg font-semibold text-white mb-1">
+              No certificates found
+            </h3>
+            <p className="text-sm text-white/50">Try adjusting your search or filters</p>
           </div>
         ) : viewMode === 'grouped' ? (
           <div className="space-y-6">
             {Object.entries(groupedByEvent).map(([eventName, grades]) => (
-              <div key={eventName} className="bg-white rounded-lg shadow-md overflow-hidden">
-                <div className="bg-gradient-to-r from-green-600 to-teal-600 px-6 py-4">
-                  <h2 className="text-xl font-bold text-white">{eventName}</h2>
-                  <p className="text-green-100 text-sm">
-                    {Object.values(grades).flat().length} certificate(s)
-                  </p>
+              <div key={eventName} className="bento-card overflow-hidden">
+                <div className="px-6 py-4 border-b border-white/[0.08] bg-white/[0.02] flex items-center justify-between">
+                  <div>
+                    <h2 className="font-display text-lg font-bold text-white">{eventName}</h2>
+                    <p className="text-xs text-white/50">
+                      {Object.values(grades).flat().length} certificate(s)
+                    </p>
+                  </div>
+                  <span className="badge badge-info">Event Group</span>
                 </div>
-                
+
                 <div className="p-6 space-y-6">
                   {Object.entries(grades).map(([grade, certs]) => (
                     <div key={grade}>
-                      <div className="flex items-center mb-3">
-                        <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-semibold">
-                          {grade}
-                        </span>
-                        <span className="ml-2 text-gray-500 text-sm">
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className="badge badge-success">{grade}</span>
+                        <span className="text-xs text-white/45">
                           ({certs.length} recipient{certs.length > 1 ? 's' : ''})
                         </span>
                       </div>
-                      
+
                       <div className="grid md:grid-cols-2 gap-4">
                         {certs.map((cert) => (
-                          <div key={cert._id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
-                            <div className="flex items-start justify-between mb-2">
-                              <div className="flex-1">
-                                <h3 className="font-semibold text-gray-900">{cert.name}</h3>
-                                <p className="text-sm text-gray-500">{cert.email}</p>
-                              </div>
+                          <div
+                            key={cert._id}
+                            className="rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-white/[0.18] p-4 transition"
+                          >
+                            <div className="mb-2">
+                              <h3 className="font-semibold text-white text-sm">{cert.name}</h3>
+                              <p className="text-xs text-white/50">{cert.email}</p>
                             </div>
-                            
-                            <div className="mt-3 pt-3 border-t border-gray-100">
-                              <p className="text-xs text-gray-500 mb-2">
-                                <span className="font-mono font-semibold text-blue-600">{cert.credentialId}</span>
+
+                            <div className="mt-3 pt-3 border-t border-white/[0.06] space-y-1">
+                              <p className="text-xs font-mono font-semibold text-[#38BDF8]">
+                                {cert.credentialId}
                               </p>
-                              <p className="text-xs text-gray-400">
-                                Issued: {cert.issueDate} • Created: {formatDate(cert.createdAt)}
+                              <p className="text-[11px] text-white/40">
+                                Issued: {cert.issueDate} · Created: {formatDate(cert.createdAt)}
                               </p>
                             </div>
-                            
-                            <div className="mt-3 flex gap-2">
+
+                            <div className="mt-3 grid grid-cols-2 gap-2">
                               <a
                                 href={`/verify/${cert.credentialId}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex-1 text-center bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
+                                className="text-center bg-[#0099FF]/15 text-[#38BDF8] border border-[#0099FF]/30 hover:bg-[#0099FF]/25 px-3 py-1.5 rounded-full text-xs font-medium transition"
                               >
                                 Verify
                               </a>
@@ -463,29 +449,20 @@ export default function CertificatesList() {
                                 href={cert.certificateUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex-1 text-center bg-green-600 text-white px-3 py-2 rounded text-sm hover:bg-green-700"
+                                className="text-center bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 px-3 py-1.5 rounded-full text-xs font-medium transition"
                               >
                                 Download
                               </a>
-                            </div>
-                            
-                            <div className="mt-2 flex gap-2">
                               <button
                                 onClick={() => openResendModal(cert)}
-                                className="flex-1 text-center bg-orange-600 text-white px-3 py-2 rounded text-sm hover:bg-orange-700 flex items-center justify-center"
+                                className="text-center bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 px-3 py-1.5 rounded-full text-xs font-medium transition"
                               >
-                                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                </svg>
                                 Resend
                               </button>
                               <button
                                 onClick={() => openDeleteModal(cert)}
-                                className="flex-1 text-center bg-red-600 text-white px-3 py-2 rounded text-sm hover:bg-red-700 flex items-center justify-center"
+                                className="text-center bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25 px-3 py-1.5 rounded-full text-xs font-medium transition"
                               >
-                                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
                                 Delete
                               </button>
                             </div>
@@ -499,89 +476,69 @@ export default function CertificatesList() {
             ))}
           </div>
         ) : (
-          <div className="bg-white rounded-lg shadow-md overflow-hidden">
+          <div className="bento-card overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <table className="min-w-full divide-y divide-white/[0.08]">
+                <thead className="bg-white/[0.03]">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Credential ID
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Recipient
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Event
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Grade
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Issue Date
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Created
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Actions
-                    </th>
+                    {['Credential ID', 'Recipient', 'Event', 'Grade', 'Issue Date', 'Created', 'Actions'].map(
+                      (col) => (
+                        <th
+                          key={col}
+                          className="px-5 py-3.5 text-left text-[11px] font-semibold text-white/50 uppercase tracking-wider"
+                        >
+                          {col}
+                        </th>
+                      )
+                    )}
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="divide-y divide-white/[0.06]">
                   {filteredCertificates.map((cert) => (
-                    <tr key={cert._id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-sm font-mono font-semibold text-blue-600">
-                          {cert.credentialId}
-                        </span>
+                    <tr key={cert._id} className="hover:bg-white/[0.03] transition-colors">
+                      <td className="px-5 py-4 whitespace-nowrap font-mono text-xs font-semibold text-[#38BDF8]">
+                        {cert.credentialId}
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-gray-900">{cert.name}</div>
-                        <div className="text-sm text-gray-500">{cert.email}</div>
+                      <td className="px-5 py-4">
+                        <div className="text-sm font-medium text-white">{cert.name}</div>
+                        <div className="text-xs text-white/50">{cert.email}</div>
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="text-sm text-gray-900">{cert.eventName}</span>
+                      <td className="px-5 py-4 text-sm text-white/80">{cert.eventName}</td>
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <span className="badge badge-success">{cert.grade}</span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                          {cert.grade}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-5 py-4 whitespace-nowrap text-xs text-white/55">
                         {cert.issueDate}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-5 py-4 whitespace-nowrap text-xs text-white/55">
                         {formatDate(cert.createdAt)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                      <td className="px-5 py-4 whitespace-nowrap text-xs font-medium space-x-3">
                         <a
                           href={`/verify/${cert.credentialId}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-600 hover:text-blue-900"
+                          className="text-[#38BDF8] hover:underline"
                         >
                           Verify
                         </a>
-                        <span className="text-gray-300">|</span>
                         <a
                           href={cert.certificateUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-green-600 hover:text-green-900"
+                          className="text-emerald-400 hover:underline"
                         >
                           Download
                         </a>
-                        <span className="text-gray-300">|</span>
                         <button
                           onClick={() => openResendModal(cert)}
-                          className="text-orange-600 hover:text-orange-900"
+                          className="text-amber-400 hover:underline"
                         >
                           Resend
                         </button>
-                        <span className="text-gray-300">|</span>
                         <button
                           onClick={() => openDeleteModal(cert)}
-                          className="text-red-600 hover:text-red-900"
+                          className="text-red-400 hover:underline"
                         >
                           Delete
                         </button>
@@ -593,75 +550,62 @@ export default function CertificatesList() {
             </div>
           </div>
         )}
-      </div>
+      </main>
 
-      {/* Action Message */}
+      {/* Action Message Toast */}
       {actionMessage && (
-        <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg animate-slide-down ${
-          actionMessage.includes('Error') ? 'bg-red-50 border-l-4 border-red-500 text-red-700' : 'bg-green-50 border-l-4 border-green-500 text-green-700'
-        }`}>
-          <div className="flex items-center justify-between">
+        <div
+          className={`fixed top-20 right-4 z-50 px-4 py-3 rounded-xl border shadow-2xl animate-slide-down text-xs font-medium ${
+            actionMessage.includes('Error')
+              ? 'bg-red-950/90 border-red-500/40 text-red-200'
+              : 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
+          }`}
+        >
+          <div className="flex items-center gap-3">
             <span>{actionMessage}</span>
-            <button onClick={() => setActionMessage('')} className="ml-4 text-xl font-bold">&times;</button>
+            <button onClick={() => setActionMessage('')} className="text-white/60 hover:text-white">
+              &times;
+            </button>
           </div>
         </div>
       )}
 
       {/* Resend Email Modal */}
       {showResendModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full animate-slide-up">
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold text-gray-800 flex items-center">
-                  <svg className="w-6 h-6 mr-2 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                  Resend Certificate
-                </h3>
-                <button
-                  onClick={() => setShowResendModal(false)}
-                  className="text-gray-400 hover:text-gray-600 transition"
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-3xl shadow-2xl max-w-md w-full animate-slide-up overflow-hidden">
+            <div className="p-6 border-b border-white/[0.08] flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold text-white">Resend Certificate</h3>
+              <button
+                onClick={() => setShowResendModal(false)}
+                className="text-white/50 hover:text-white transition"
+              >
+                &times;
+              </button>
             </div>
-            
-            <div className="p-6">
-              <div className="mb-4 p-4 bg-blue-50 rounded-lg">
-                <p className="text-sm text-blue-800">
-                  <span className="font-semibold">Recipient:</span> {selectedCertificate?.name}
-                </p>
-                <p className="text-sm text-blue-800">
-                  <span className="font-semibold">Event:</span> {selectedCertificate?.eventName}
-                </p>
-                <p className="text-sm text-blue-800">
-                  <span className="font-semibold">Current Email:</span> {selectedCertificate?.email}
-                </p>
+            <div className="p-6 space-y-4">
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs space-y-1 text-white/75">
+                <p><span className="text-white/45">Recipient:</span> {selectedCertificate?.name}</p>
+                <p><span className="text-white/45">Event:</span> {selectedCertificate?.eventName}</p>
+                <p><span className="text-white/45">Current Email:</span> {selectedCertificate?.email}</p>
               </div>
-
-              <div className="mb-6">
-                <label className="block text-gray-700 font-semibold mb-2">New Email Address</label>
+              <div>
+                <label className="block text-xs font-medium text-white/65 mb-1.5">
+                  New Email Address
+                </label>
                 <input
                   type="email"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
-                  className="input-field"
+                  className="input-field text-sm"
                   placeholder="Enter new email address"
                   required
                 />
-                <p className="text-xs text-gray-500 mt-2">
-                  The certificate will be resent to this email address and updated in the database.
-                </p>
               </div>
-
-              <div className="flex gap-3">
+              <div className="flex gap-3 pt-2">
                 <button
                   onClick={() => setShowResendModal(false)}
-                  className="flex-1 px-4 py-3 border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition"
+                  className="btn-secondary flex-1 py-2.5 text-xs"
                   disabled={actionLoading}
                 >
                   Cancel
@@ -669,21 +613,9 @@ export default function CertificatesList() {
                 <button
                   onClick={handleResendEmail}
                   disabled={actionLoading || !newEmail}
-                  className="flex-1 btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="btn-framer-blue flex-1 py-2.5 text-xs disabled:opacity-50"
                 >
-                  {actionLoading ? (
-                    <>
-                      <div className="spinner mr-2 inline-block"></div>
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                      </svg>
-                      Resend Email
-                    </>
-                  )}
+                  {actionLoading ? 'Sending...' : 'Resend Email'}
                 </button>
               </div>
             </div>
@@ -693,45 +625,29 @@ export default function CertificatesList() {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full animate-slide-up">
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold text-gray-800 flex items-center">
-                  <svg className="w-6 h-6 mr-2 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                  Delete Certificate
-                </h3>
-                <button
-                  onClick={() => setShowDeleteModal(false)}
-                  className="text-gray-400 hover:text-gray-600 transition"
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-3xl shadow-2xl max-w-md w-full animate-slide-up overflow-hidden">
+            <div className="p-6 border-b border-white/[0.08] flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold text-white">Delete Certificate</h3>
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                className="text-white/50 hover:text-white transition"
+              >
+                &times;
+              </button>
             </div>
-            
-            <div className="p-6">
-              <div className="mb-6 p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
-                <p className="text-red-800 font-semibold mb-2">⚠️ Warning: This action cannot be undone!</p>
-                <p className="text-sm text-red-700 mb-3">
-                  You are about to permanently delete this certificate:
-                </p>
-                <div className="text-sm text-red-800 space-y-1">
-                  <p><span className="font-semibold">Recipient:</span> {selectedCertificate?.name}</p>
-                  <p><span className="font-semibold">Email:</span> {selectedCertificate?.email}</p>
-                  <p><span className="font-semibold">Event:</span> {selectedCertificate?.eventName}</p>
-                  <p><span className="font-semibold">Credential ID:</span> {selectedCertificate?.credentialId}</p>
-                </div>
+            <div className="p-6 space-y-5">
+              <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-200 space-y-1">
+                <p className="font-semibold text-red-300 mb-2">This action cannot be undone.</p>
+                <p>Recipient: {selectedCertificate?.name}</p>
+                <p>Email: {selectedCertificate?.email}</p>
+                <p>Event: {selectedCertificate?.eventName}</p>
+                <p className="font-mono">ID: {selectedCertificate?.credentialId}</p>
               </div>
-
               <div className="flex gap-3">
                 <button
                   onClick={() => setShowDeleteModal(false)}
-                  className="flex-1 px-4 py-3 border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition"
+                  className="btn-secondary flex-1 py-2.5 text-xs"
                   disabled={actionLoading}
                 >
                   Cancel
@@ -739,21 +655,9 @@ export default function CertificatesList() {
                 <button
                   onClick={handleDeleteCertificate}
                   disabled={actionLoading}
-                  className="flex-1 btn-danger disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="btn-danger flex-1 py-2.5 text-xs disabled:opacity-50"
                 >
-                  {actionLoading ? (
-                    <>
-                      <div className="spinner mr-2 inline-block"></div>
-                      Deleting...
-                    </>
-                  ) : (
-                    <>
-                      <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                      Delete Certificate
-                    </>
-                  )}
+                  {actionLoading ? 'Deleting...' : 'Delete Certificate'}
                 </button>
               </div>
             </div>
@@ -763,115 +667,94 @@ export default function CertificatesList() {
 
       {/* Duplicate Detection Modal */}
       {showDuplicateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full my-8 animate-slide-up">
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold text-gray-800 flex items-center">
-                  <svg className="w-6 h-6 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                  </svg>
-                  Find Duplicate Certificates
-                </h3>
-                <button
-                  onClick={() => {
-                    setShowDuplicateModal(false);
-                    setDuplicateResults(null);
-                    setDuplicateSearchValue('');
-                  }}
-                  className="text-gray-400 hover:text-gray-600 transition"
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-3xl shadow-2xl max-w-3xl w-full my-8 animate-slide-up overflow-hidden">
+            <div className="p-6 border-b border-white/[0.08] flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold text-white">Find Duplicate Certificates</h3>
+              <button
+                onClick={() => {
+                  setShowDuplicateModal(false);
+                  setDuplicateResults(null);
+                  setDuplicateSearchValue('');
+                }}
+                className="text-white/50 hover:text-white transition"
+              >
+                &times;
+              </button>
             </div>
-            
-            <div className="p-6">
-              <div className="mb-6">
-                <label className="block text-gray-700 font-semibold mb-2">Search Field</label>
-                <select
-                  value={duplicateSearchField}
-                  onChange={(e) => setDuplicateSearchField(e.target.value)}
-                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                >
-                  <option value="name">Name</option>
-                  <option value="email">Email</option>
-                  <option value="eventName">Event Name</option>
-                  <option value="grade">Grade/Role</option>
-                  <option value="credentialId">Credential ID</option>
-                </select>
-              </div>
-
-              <div className="mb-6">
-                <label className="block text-gray-700 font-semibold mb-2">Search Value</label>
-                <input
-                  type="text"
-                  value={duplicateSearchValue}
-                  onChange={(e) => setDuplicateSearchValue(e.target.value)}
-                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  placeholder="Enter search value..."
-                />
+            <div className="p-6 space-y-4">
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-white/65 mb-1.5">Search Field</label>
+                  <select
+                    value={duplicateSearchField}
+                    onChange={(e) => setDuplicateSearchField(e.target.value)}
+                    className="select-field text-sm"
+                  >
+                    <option value="name">Name</option>
+                    <option value="email">Email</option>
+                    <option value="eventName">Event Name</option>
+                    <option value="grade">Grade/Role</option>
+                    <option value="credentialId">Credential ID</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-white/65 mb-1.5">Search Value</label>
+                  <input
+                    type="text"
+                    value={duplicateSearchValue}
+                    onChange={(e) => setDuplicateSearchValue(e.target.value)}
+                    className="input-field text-sm"
+                    placeholder="Enter search value..."
+                  />
+                </div>
               </div>
 
               <button
                 onClick={handleSearchDuplicates}
                 disabled={actionLoading}
-                className="w-full px-4 py-3 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition disabled:opacity-50"
+                className="btn-framer-blue w-full py-3 text-xs"
               >
                 {actionLoading ? 'Searching...' : 'Search for Duplicates'}
               </button>
 
               {duplicateResults && (
-                <div className="mt-6">
-                  <div className="mb-4 p-4 bg-purple-50 rounded-lg">
-                    <p className="text-purple-800 font-semibold">
-                      Found {duplicateResults.total} matching certificates
-                    </p>
-                    <p className="text-purple-700 text-sm">
-                      {duplicateResults.duplicateGroups.length} duplicate groups detected
+                <div className="mt-4 space-y-4">
+                  <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/25 text-xs">
+                    <p className="text-violet-200 font-semibold">
+                      Found {duplicateResults.total} matching certificates ({duplicateResults.duplicateGroups.length} duplicate groups)
                     </p>
                   </div>
 
                   {duplicateResults.duplicateGroups.length > 0 && (
-                    <div className="space-y-4 max-h-96 overflow-y-auto">
-                      <h4 className="font-bold text-red-600">⚠️ Duplicate Groups:</h4>
+                    <div className="space-y-3 max-h-80 overflow-y-auto">
                       {duplicateResults.duplicateGroups.map((group: any[], idx: number) => (
-                        <div key={idx} className="border-2 border-red-200 rounded-lg p-4 bg-red-50">
-                          <p className="font-semibold text-red-800 mb-2">
+                        <div key={idx} className="border border-red-500/30 rounded-xl p-4 bg-red-500/5 space-y-2">
+                          <p className="text-xs font-semibold text-red-300">
                             Duplicate Group {idx + 1} ({group.length} certificates)
                           </p>
-                          <div className="space-y-2">
-                            {group.map((cert: any) => (
-                              <div key={cert._id} className="bg-white p-3 rounded border border-red-200">
-                                <p className="text-sm"><span className="font-semibold">ID:</span> {cert.credentialId}</p>
-                                <p className="text-sm"><span className="font-semibold">Name:</span> {cert.name}</p>
-                                <p className="text-sm"><span className="font-semibold">Email:</span> {cert.email}</p>
-                                <p className="text-sm"><span className="font-semibold">Event:</span> {cert.eventName}</p>
-                                <p className="text-sm"><span className="font-semibold">Grade:</span> {cert.grade}</p>
-                                <p className="text-sm"><span className="font-semibold">Date:</span> {cert.issueDate}</p>
-                              </div>
-                            ))}
-                          </div>
+                          {group.map((cert: any) => (
+                            <div key={cert._id} className="bg-black/60 p-3 rounded-lg border border-white/[0.07] text-xs space-y-0.5 text-white/75">
+                              <p className="font-mono text-[#38BDF8]">{cert.credentialId}</p>
+                              <p>{cert.name} · {cert.email}</p>
+                              <p className="text-white/45">{cert.eventName} · {cert.grade} · {cert.issueDate}</p>
+                            </div>
+                          ))}
                         </div>
                       ))}
                     </div>
                   )}
 
                   {duplicateResults.allResults.length > 0 && (
-                    <div className="mt-6">
-                      <h4 className="font-bold text-gray-700 mb-2">All Matching Results:</h4>
-                      <div className="max-h-64 overflow-y-auto space-y-2">
-                        {duplicateResults.allResults.map((cert: any) => (
-                          <div key={cert._id} className="bg-gray-50 p-3 rounded border border-gray-200 text-sm">
-                            <p><span className="font-semibold">ID:</span> {cert.credentialId}</p>
-                            <p><span className="font-semibold">Name:</span> {cert.name}</p>
-                            <p><span className="font-semibold">Email:</span> {cert.email}</p>
-                            <p><span className="font-semibold">Event:</span> {cert.eventName} | <span className="font-semibold">Grade:</span> {cert.grade}</p>
-                          </div>
-                        ))}
-                      </div>
+                    <div className="max-h-60 overflow-y-auto space-y-2">
+                      <h4 className="text-xs font-semibold uppercase tracking-wider text-white/50">
+                        All Matching Results
+                      </h4>
+                      {duplicateResults.allResults.map((cert: any) => (
+                        <div key={cert._id} className="bg-white/[0.03] p-3 rounded-xl border border-white/[0.07] text-xs text-white/75">
+                          <span className="font-mono text-[#38BDF8]">{cert.credentialId}</span> · {cert.name} ({cert.email}) · {cert.eventName}
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -883,51 +766,39 @@ export default function CertificatesList() {
 
       {/* Bulk Download Modal */}
       {showBulkDownloadModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full my-8 animate-slide-up">
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold text-gray-800 flex items-center">
-                  <svg className="w-6 h-6 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                  Bulk Download Certificates
-                </h3>
-                <button
-                  onClick={() => {
-                    setShowBulkDownloadModal(false);
-                    setBulkDownloadLinks([]);
-                  }}
-                  className="text-gray-400 hover:text-gray-600 transition"
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-[#0B0B0D] border border-white/[0.12] rounded-3xl shadow-2xl max-w-lg w-full my-8 animate-slide-up overflow-hidden">
+            <div className="p-6 border-b border-white/[0.08] flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold text-white">Bulk Download Certificates</h3>
+              <button
+                onClick={() => {
+                  setShowBulkDownloadModal(false);
+                  setBulkDownloadLinks([]);
+                }}
+                className="text-white/50 hover:text-white transition"
+              >
+                &times;
+              </button>
             </div>
-            
-            <div className="p-6">
-              <div className="mb-6">
-                <label className="block text-gray-700 font-semibold mb-2">Download Type</label>
-                <div className="flex gap-4">
-                  <label className="flex items-center">
+            <div className="p-6 space-y-5">
+              <div>
+                <label className="block text-xs font-medium text-white/65 mb-2">Download Type</label>
+                <div className="flex gap-4 text-sm">
+                  <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="radio"
                       value="event"
                       checked={bulkDownloadType === 'event'}
                       onChange={(e) => setBulkDownloadType(e.target.value as 'event')}
-                      className="mr-2"
                     />
                     <span>By Event</span>
                   </label>
-                  <label className="flex items-center">
+                  <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="radio"
                       value="all"
                       checked={bulkDownloadType === 'all'}
                       onChange={(e) => setBulkDownloadType(e.target.value as 'all')}
-                      className="mr-2"
                     />
                     <span>All Certificates</span>
                   </label>
@@ -935,16 +806,18 @@ export default function CertificatesList() {
               </div>
 
               {bulkDownloadType === 'event' && (
-                <div className="mb-6">
-                  <label className="block text-gray-700 font-semibold mb-2">Select Event</label>
+                <div>
+                  <label className="block text-xs font-medium text-white/65 mb-1.5">Select Event</label>
                   <select
                     value={bulkDownloadEvent}
                     onChange={(e) => setBulkDownloadEvent(e.target.value)}
-                    className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="select-field text-sm"
                   >
                     <option value="">Choose an event...</option>
-                    {uniqueEvents.map(event => (
-                      <option key={event} value={event}>{event}</option>
+                    {uniqueEvents.map((event) => (
+                      <option key={event} value={event}>
+                        {event}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -953,31 +826,18 @@ export default function CertificatesList() {
               <button
                 onClick={handleBulkDownload}
                 disabled={actionLoading}
-                className="w-full px-4 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                className="btn-framer-blue w-full py-3 text-xs disabled:opacity-50"
               >
-                {actionLoading ? (
-                  <>
-                    <div className="spinner inline-block"></div>
-                    Working...
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    Download as ZIP
-                  </>
-                )}
+                {actionLoading ? 'Working...' : 'Download as ZIP'}
               </button>
-              <p className="text-xs text-gray-500 mt-3 text-center">
-                Certificates are bundled into a ZIP with event-wise folders and downloaded as a single file.
+              <p className="text-xs text-white/45 text-center">
+                Certificates are bundled into a ZIP with event-wise folders.
               </p>
             </div>
           </div>
         </div>
       )}
-      
-      {/* Footer */}
+
       <Footer />
     </div>
   );
