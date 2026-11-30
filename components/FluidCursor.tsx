@@ -118,11 +118,15 @@ const FluidCursor: React.FC = () => {
 
   return (
     <div
-      id="fluid-container"
-      ref={containerRef}
       aria-hidden="true"
-      className="fixed inset-0 w-screen h-screen pointer-events-none z-[9999]"
-    />
+      className="fixed inset-0 w-screen h-screen pointer-events-none z-[9999] overflow-hidden"
+    >
+      <div
+        id="fluid-container"
+        ref={containerRef}
+        className="w-full h-full pointer-events-none"
+      />
+    </div>
   );
 };
 
