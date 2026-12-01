@@ -23,10 +23,18 @@ export default function Home() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
+        console.log('Fetching platform stats...');
         const response = await fetch('/api/platform-stats');
+        console.log('Response status:', response.status);
+        
         if (response.ok) {
           const data = await response.json();
-          setStats(data.stats);
+          console.log('Stats data received:', data);
+          if (data.stats) {
+            setStats(data.stats);
+          }
+        } else {
+          console.error('Failed to fetch stats:', response.status, response.statusText);
         }
       } catch (error) {
         console.error('Failed to fetch stats:', error);
