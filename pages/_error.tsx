@@ -1,5 +1,5 @@
 import React from 'react';
-import { NextPageContext } from 'next';
+import { NextPage, NextPageContext } from 'next';
 import Head from 'next/head';
 import Link from 'next/link';
 
@@ -8,7 +8,7 @@ interface ErrorProps {
   message?: string;
 }
 
-const ErrorPage: React.FC<ErrorProps> = ({ statusCode, message }) => {
+const ErrorPage: NextPage<ErrorProps> = ({ statusCode, message }) => {
   // Check if it's a server error (5xx) or database-related error
   const isServerError = statusCode && statusCode >= 500;
   const isDatabaseError = message?.toLowerCase().includes('database') || 
