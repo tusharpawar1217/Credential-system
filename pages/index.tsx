@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Navbar from '../components/Navbar';
@@ -6,10 +6,36 @@ import Footer from '../components/Footer';
 
 type CanvasTab = 'verify' | 'qr' | 'linkedin';
 
+interface PlatformStats {
+  institutions: number;
+  certificates: number;
+  verifications: number;
+}
+
 export default function Home() {
   const [quickId, setQuickId] = useState('');
   const [activeCanvasTab, setActiveCanvasTab] = useState<CanvasTab>('verify');
+  const [stats, setStats] = useState<PlatformStats>({ institutions: 0, certificates: 0, verifications: 0 });
+  const [statsLoading, setStatsLoading] = useState(true);
   const router = useRouter();
+
+  // Fetch platform statistics
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await fetch('/api/platform-stats');
+        if (response.ok) {
+          const data = await response.json();
+          setStats(data.stats);
+        }
+      } catch (error) {
+        console.error('Failed to fetch stats:', error);
+      } finally {
+        setStatsLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
 
   const handleQuickVerify = (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,6 +133,86 @@ export default function Home() {
               </button>
             </div>
           </form>
+
+          {/* ── Platform Statistics ── */}
+          <div className="max-w-4xl mx-auto mb-16 animate-slide-up animation-delay-700">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Institutions Count */}
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-none blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="relative p-6 rounded-none bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.15] transition-all">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-10 h-10 rounded-none bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+                      <svg className="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                      </svg>
+                    </div>
+                    <span className="text-xs uppercase tracking-wider text-white/40 font-semibold">Institutions</span>
+                  </div>
+                  {statsLoading ? (
+                    <div className="h-10 flex items-center">
+                      <div className="animate-pulse h-8 w-16 bg-white/10 rounded" />
+                    </div>
+                  ) : (
+                    <p className="text-4xl font-bold text-white mb-1">
+                      {stats.institutions.toLocaleString()}
+                    </p>
+                  )}
+                  <p className="text-xs text-white/50">Active partners</p>
+                </div>
+              </div>
+
+              {/* Certificates Count */}
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 rounded-none blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="relative p-6 rounded-none bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.15] transition-all">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-10 h-10 rounded-none bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+                      <svg className="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                    <span className="text-xs uppercase tracking-wider text-white/40 font-semibold">Certificates</span>
+                  </div>
+                  {statsLoading ? (
+                    <div className="h-10 flex items-center">
+                      <div className="animate-pulse h-8 w-20 bg-white/10 rounded" />
+                    </div>
+                  ) : (
+                    <p className="text-4xl font-bold text-white mb-1">
+                      {stats.certificates.toLocaleString()}
+                    </p>
+                  )}
+                  <p className="text-xs text-white/50">Total distributed</p>
+                </div>
+              </div>
+
+              {/* Verifications Count */}
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-orange-500/10 rounded-none blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="relative p-6 rounded-none bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.15] transition-all">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-10 h-10 rounded-none bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                      <svg className="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <span className="text-xs uppercase tracking-wider text-white/40 font-semibold">Verifications</span>
+                  </div>
+                  {statsLoading ? (
+                    <div className="h-10 flex items-center">
+                      <div className="animate-pulse h-8 w-20 bg-white/10 rounded" />
+                    </div>
+                  ) : (
+                    <p className="text-4xl font-bold text-white mb-1">
+                      {stats.verifications.toLocaleString()}
+                    </p>
+                  )}
+                  <p className="text-xs text-white/50">Successful checks</p>
+                </div>
+              </div>
+            </div>
+          </div>
 
           {/* ── Signature Framer Interactive Canvas Showcase ── */}
           <div className="relative max-w-5xl mx-auto animate-slide-up animation-delay-800">

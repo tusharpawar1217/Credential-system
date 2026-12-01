@@ -20,6 +20,17 @@ interface VerifyProps {
 export default function Verify({ certificate }: VerifyProps) {
   const [showVerificationModal, setShowVerificationModal] = React.useState(false);
 
+  // Log verification when certificate is viewed
+  React.useEffect(() => {
+    if (certificate) {
+      fetch('/api/certificates/log-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credentialId: certificate.credentialId }),
+      }).catch(err => console.error('Failed to log verification:', err));
+    }
+  }, [certificate]);
+
   const shareOnLinkedIn = () => {
     if (!certificate) return;
 

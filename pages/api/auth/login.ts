@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import clientPromise from '@/lib/mongodb';
 import { verifyPassword, signToken } from '@/lib/auth';
 import { serialize } from 'cookie';
+import { handleApiError } from '@/lib/error-handler';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -92,6 +93,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
   } catch (error: any) {
     console.error('Login error:', error);
-    res.status(500).json({ error: error.message || 'Internal server error' });
+    return handleApiError(error, res);
   }
 }
