@@ -57,3 +57,22 @@ export function normalizeGrade(grade: string): string {
   // Return mapped value or original with proper capitalization
   return gradeMap[normalized] || grade.trim();
 }
+
+export function generateInstitutionId(): string {
+  return `inst_${nanoid(10)}`;
+}
+
+export function generateThemeId(): string {
+  return `theme_${nanoid(10)}`;
+}
+
+export function generateBatchId(): string {
+  return `batch_${nanoid(10)}`;
+}
+
+export function generateSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}

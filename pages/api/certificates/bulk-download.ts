@@ -1,9 +1,11 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import type { NextApiResponse } from 'next';
 import clientPromise from '@/lib/mongodb';
+import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
+import { isSuperAdmin } from '@/lib/auth';
 
 // This endpoint only returns metadata + URLs — no PDF fetching server-side.
 // The client builds the ZIP using jszip in the browser to avoid server timeouts.
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -15,10 +17,22 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const db = client.db('dot-certificates');
 
     let query: any = {};
+    
+    // Add institution filter
+    if (!isSuperAdmin(req.user)) {
+      const institutionId = getUserInstitutionId(req);
+      
+      if (!institutionId) {
+        return res.status(400).json({ error: 'No institution associated with user' });
+      }
+      
+      query.institutionId = institutionId;
+    }
+    
     if (downloadType === 'event' && eventName) {
       query.eventName = eventName;
     } else if (downloadType === 'all') {
-      // no filter
+      // no additional filter, just institution filter
     } else {
       return res.status(400).json({ error: 'Invalid download type or missing event name' });
     }
@@ -50,3 +64,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(500).json({ error: 'Failed to fetch certificate list: ' + (error.message || '') });
   }
 }
+
+export default withAuth(handler);

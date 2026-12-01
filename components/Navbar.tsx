@@ -20,24 +20,14 @@ const Navbar: React.FC<NavbarProps> = ({
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-black/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="flex items-center gap-3 group">
-              <div className="w-9 h-9 rounded-none bg-white/[0.06] border border-white/[0.1] flex items-center justify-center p-1.5 group-hover:border-white/25 transition-colors">
-                <Image
-                  src="/dot-logo.png"
-                  alt="DOT Logo"
-                  width={28}
-                  height={28}
-                  className="object-contain brightness-110"
-                />
-              </div>
-              <div>
-                <span className="text-sm font-semibold tracking-tight text-white block leading-none">
-                  DOT Certificate Studio
-                </span>
-                <span className="text-[11px] text-white/45 font-medium">
-                  Admin Workspace
-                </span>
-              </div>
+            <Link href="/dashboard" className="flex items-center group">
+              <Image
+                src="/certiverse-logo.png"
+                alt="CertiVerse"
+                width={110}
+                height={32}
+                className="object-contain brightness-110"
+              />
             </Link>
 
             <nav className="hidden md:flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] rounded-none p-1">
@@ -130,18 +120,8 @@ const Navbar: React.FC<NavbarProps> = ({
     <div className="sticky top-4 z-50 px-4">
       <nav className="max-w-5xl mx-auto rounded-none border border-white/[0.1] bg-black/75 backdrop-blur-xl px-4 sm:px-5 h-14 flex items-center justify-between shadow-[0_8px_40px_rgba(0,0,0,0.65)]">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="flex items-center gap-1">
-            <div className="w-7 h-7 rounded-none bg-white/95 p-1 flex items-center justify-center border border-white/20">
-              <Image src="/sppu-logo.png" alt="SPPU" width={20} height={20} className="object-contain" />
-            </div>
-            <div className="w-7 h-7 rounded-none bg-white/95 p-1 flex items-center justify-center border border-white/20">
-              <Image src="/dot-logo.png" alt="DOT" width={20} height={20} className="object-contain" />
-            </div>
-          </div>
-          <span className="font-display font-semibold text-sm tracking-tight text-white">
-            DOT<span className="text-white/45 font-normal"> · Credentials</span>
-          </span>
+        <Link href="/" className="flex items-center group">
+          <Image src="/certiverse-logo.png" alt="CertiVerse" width={120} height={36} className="object-contain" />
         </Link>
 
         {/* Center Links */}

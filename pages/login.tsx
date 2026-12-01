@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import Image from 'next/image';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -30,7 +29,23 @@ export default function Login() {
         throw new Error(data.error || 'Login failed');
       }
 
-      router.push('/dashboard');
+      // Store user role and info in localStorage
+      if (data.role) {
+        localStorage.setItem('userRole', data.role);
+      }
+      if (data.institutionId) {
+        localStorage.setItem('institutionId', data.institutionId);
+      }
+      if (data.firstName && data.lastName) {
+        localStorage.setItem('userName', `${data.firstName} ${data.lastName}`);
+      }
+
+      // Redirect based on role
+      if (data.role === 'super_admin') {
+        router.push('/super-admin/dashboard');
+      } else {
+        router.push('/dashboard');
+      }
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -55,19 +70,16 @@ export default function Login() {
       <div className="relative z-10 w-full max-w-md">
         {/* Brand Header */}
         <div className="text-center mb-8 animate-slide-down">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-none bg-white/95 p-2 flex items-center justify-center shadow-lg">
-              <Image src="/sppu-logo.png" alt="SPPU Logo" width={36} height={36} className="object-contain" />
-            </div>
-            <div className="w-12 h-12 rounded-none bg-white/95 p-2 flex items-center justify-center shadow-lg">
-              <Image src="/dot-logo.png" alt="DOT Logo" width={36} height={36} className="object-contain" />
-            </div>
+          <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 mx-auto mb-4 flex items-center justify-center shadow-lg">
+            <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-white">
-            DOT Certificate Platform
+            Certificate Platform
           </h1>
           <p className="text-xs uppercase tracking-widest text-white/45 mt-1">
-            Admin Studio Portal
+            Admin Portal Login
           </p>
         </div>
 
@@ -190,6 +202,12 @@ export default function Login() {
           </form>
 
           <div className="mt-6 pt-5 border-t border-white/[0.08]">
+            <p className="text-center text-xs text-white/55 mb-3">
+              Don't have an account?{' '}
+              <Link href="/signup" className="text-blue-400 hover:text-blue-300 font-medium">
+                Register Your Institution
+              </Link>
+            </p>
             <Link
               href="/"
               className="flex items-center justify-center gap-2 text-xs text-white/55 hover:text-white font-medium transition-colors"
@@ -203,7 +221,7 @@ export default function Login() {
         </div>
 
         <div className="text-center mt-6 text-xs text-white/40 animate-fade-in animation-delay-400">
-          <p>Department of Technology · Savitribai Phule Pune University</p>
+          <p>Multi-Tenant Certificate Platform</p>
         </div>
       </div>
     </div>

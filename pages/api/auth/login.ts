@@ -26,6 +26,28 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
+    // Check if user is active
+    if (user.status !== 'active') {
+      return res.status(403).json({ error: 'Account is inactive. Please contact your administrator.' });
+    }
+
+    // Check institution status (if user has institutionId)
+    if (user.institutionId) {
+      const institution = await db.collection('institutions').findOne({ 
+        institutionId: user.institutionId 
+      });
+
+      if (!institution) {
+        return res.status(403).json({ error: 'Institution not found' });
+      }
+
+      if (institution.status !== 'active') {
+        return res.status(403).json({ 
+          error: `Institution is ${institution.status}. Please contact support.` 
+        });
+      }
+    }
+
     const isValid = await verifyPassword(password, user.password);
     console.log('Password valid:', isValid);
 
@@ -33,10 +55,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
+    // Update last login
+    await db.collection('users').updateOne(
+      { _id: user._id },
+      { 
+        $set: { 
+          lastLogin: new Date() 
+        } 
+      }
+    );
+
     const token = signToken({
       userId: user._id.toString(),
       email: user.email,
       role: user.role,
+      institutionId: user.institutionId || undefined,
     });
 
     res.setHeader(
@@ -50,7 +83,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       })
     );
 
-    res.status(200).json({ success: true, role: user.role });
+    res.status(200).json({ 
+      success: true, 
+      role: user.role,
+      institutionId: user.institutionId || null,
+      firstName: user.firstName,
+      lastName: user.lastName,
+    });
   } catch (error: any) {
     console.error('Login error:', error);
     res.status(500).json({ error: error.message || 'Internal server error' });

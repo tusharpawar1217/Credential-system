@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import clientPromise from '@/lib/mongodb';
 
+// Public endpoint for certificate verification and download
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -19,7 +20,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     
     const certificate = await db.collection('certificates').findOne(
       { credentialId: id },
-      { projection: { certificateUrl: 1 } }
+      { projection: { certificateUrl: 1, institutionId: 1 } }
     );
 
     if (!certificate) {
@@ -34,6 +35,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const pdfBuffer = await response.arrayBuffer();
+
+    // Track download (async, don't block response)
+    db.collection('certificates').updateOne(
+      { credentialId: id },
+      { 
+        $inc: { downloadCount: 1 },
+        $set: { lastDownloadedAt: new Date() }
+      }
+    ).catch(err => console.error('Failed to track download:', err));
 
     // Set headers for PDF download
     res.setHeader('Content-Type', 'application/pdf');

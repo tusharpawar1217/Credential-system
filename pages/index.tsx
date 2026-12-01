@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import Image from 'next/image';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
@@ -47,7 +46,7 @@ export default function Home() {
               <span className="animate-ping-slow absolute inline-flex h-full w-full rounded-none bg-[#0099FF] opacity-75" />
               <span className="relative inline-flex rounded-none h-2 w-2 bg-[#0099FF]" />
             </span>
-            <span>Department of Technology · Savitribai Phule Pune University</span>
+            <span>Multi-Tenant Certificate Platform · Trusted by Institutions Worldwide</span>
           </div>
 
           {/* Tightly-Tracked Display Headline */}
@@ -58,8 +57,8 @@ export default function Home() {
           </h1>
 
           <p className="text-base sm:text-lg text-white/60 max-w-2xl mx-auto mb-10 leading-relaxed animate-slide-up animation-delay-200">
-            The official certificate issuance and verification platform for DOT, SPPU.
-            Tamper-proof credential IDs, embedded QR codes, bulk automation, and one-click LinkedIn sharing.
+            Professional certificate issuance and verification platform for educational institutions.
+            Tamper-proof credentials, embedded QR codes, bulk automation, and instant verification.
           </p>
 
           {/* Hero Action Row + Quick ID Lookup */}
@@ -70,8 +69,14 @@ export default function Home() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </Link>
+            <Link href="/signup" className="btn-primary w-full sm:w-auto px-7 py-3.5 text-sm bg-green-500 hover:bg-green-600">
+              Register Institution
+              <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+            </Link>
             <Link href="/login" className="btn-secondary w-full sm:w-auto px-7 py-3.5 text-sm">
-              Admin Portal
+              Admin Login
               <svg className="w-4 h-4 ml-2 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
@@ -91,7 +96,7 @@ export default function Home() {
                 type="text"
                 value={quickId}
                 onChange={(e) => setQuickId(e.target.value.toUpperCase())}
-                placeholder="Enter ID (e.g. DOT-SPPU-XXXXXXXX)"
+                placeholder="Enter Credential ID to verify"
                 className="flex-1 bg-transparent text-xs sm:text-sm font-mono text-white placeholder-white/35 focus:outline-none px-1"
               />
               <button
@@ -121,8 +126,8 @@ export default function Home() {
                   <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
                   <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
                   <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                  <span className="ml-2 text-xs font-mono text-white/40 hidden sm:inline">
-                    dot-sppu / credential-canvas
+                  <span className="text-[11px] font-mono text-white/40 hidden sm:inline">
+                    certificate-platform / credential-canvas
                   </span>
                 </div>
 
@@ -173,15 +178,12 @@ export default function Home() {
 
                       <div className="flex items-center justify-between gap-4 mb-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-none bg-white p-1.5 flex items-center justify-center">
-                            <Image src="/sppu-logo.png" alt="SPPU Logo" width={28} height={28} className="object-contain" />
-                          </div>
-                          <div className="w-10 h-10 rounded-none bg-white p-1.5 flex items-center justify-center">
-                            <Image src="/dot-logo.png" alt="DOT Logo" width={28} height={28} className="object-contain" />
+                          <div className="w-10 h-10 rounded-none bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-bold text-lg">
+                            U
                           </div>
                           <div>
-                            <p className="text-xs font-semibold text-white">Department of Technology</p>
-                            <p className="text-[11px] text-white/50">Savitribai Phule Pune University</p>
+                            <p className="text-xs font-semibold text-white">Your Institution</p>
+                            <p className="text-[11px] text-white/50">Custom Branding Enabled</p>
                           </div>
                         </div>
 
@@ -198,13 +200,13 @@ export default function Home() {
                               Certificate of Excellence
                             </p>
                             <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                              TechFest Innovation Summit
+                              Annual Innovation Summit
                             </h3>
                           </div>
                           <div className="grid grid-cols-2 gap-3 pt-2">
                             <div className="p-3 rounded-none bg-white/[0.03] border border-white/[0.07]">
                               <p className="text-[10px] text-white/45 uppercase">Recipient</p>
-                              <p className="text-sm font-semibold text-white mt-0.5">Aarav Deshmukh</p>
+                              <p className="text-sm font-semibold text-white mt-0.5">John Doe</p>
                             </div>
                             <div className="p-3 rounded-none bg-white/[0.03] border border-white/[0.07]">
                               <p className="text-[10px] text-white/45 uppercase">Achievement</p>
@@ -212,8 +214,8 @@ export default function Home() {
                             </div>
                           </div>
                           <div className="flex items-center justify-between pt-3 border-t border-white/[0.07] text-xs">
-                            <span className="font-mono text-white/70">DOT-SPPU-94A2F1C0</span>
-                            <span className="text-white/45">Issued via CertifiPro</span>
+                            <span className="font-mono text-white/70">CERT-2024-94A2F1C0</span>
+                            <span className="text-white/45">Issued via Platform</span>
                           </div>
                         </div>
                       )}
@@ -240,8 +242,7 @@ export default function Home() {
                               Embedded QR Verification URL
                             </h4>
                             <p className="text-xs text-white/55 leading-relaxed">
-                              Every PDF is stamped dynamically with a scannable QR code linked to{' '}
-                              <span className="font-mono text-white/80">/verify/DOT-SPPU-...</span>
+                              Every PDF is stamped dynamically with a scannable QR code linked to verification URL
                             </p>
                           </div>
                         </div>
@@ -265,11 +266,11 @@ export default function Home() {
                           <div className="grid grid-cols-2 gap-3 text-xs">
                             <div className="p-3 rounded-none bg-white/[0.03] border border-white/[0.07]">
                               <span className="text-white/40 block">Issuing Organization</span>
-                              <span className="text-white font-medium">Savitribai Phule Pune University</span>
+                              <span className="text-white font-medium">Your Institution Name</span>
                             </div>
                             <div className="p-3 rounded-none bg-white/[0.03] border border-white/[0.07]">
                               <span className="text-white/40 block">Credential ID</span>
-                              <span className="font-mono text-[#38BDF8]">DOT-SPPU-94A2F1C0</span>
+                              <span className="font-mono text-[#38BDF8]">CERT-2024-94A2F1C0</span>
                             </div>
                           </div>
                         </div>
@@ -294,7 +295,7 @@ export default function Home() {
                         </div>
                         <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
                           <span className="text-white/50">Credential Format</span>
-                          <span className="font-mono text-white font-medium">DOT-SPPU-ID</span>
+                          <span className="font-mono text-white font-medium">Custom Format</span>
                         </div>
                         <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
                           <span className="text-white/50">Storage Layer</span>
@@ -324,18 +325,18 @@ export default function Home() {
         <section className="border-y border-white/[0.07] bg-white/[0.015] py-5 overflow-hidden">
           <div className="flex w-max animate-marquee items-center gap-12 whitespace-nowrap text-xs font-medium uppercase tracking-[0.2em] text-white/40">
             {[
-              'Savitribai Phule Pune University',
-              'Department of Technology',
+              'Multi-Tenant Platform',
+              'Custom Institutional Branding',
               'Cryptographic Credential IDs',
               'Instant QR Verification',
               'Bulk CSV & XLSX Issuance',
-              'LinkedIn Native Integration',
-              'Savitribai Phule Pune University',
-              'Department of Technology',
+              'LinkedIn Integration',
+              'Multi-Tenant Platform',
+              'Custom Institutional Branding',
               'Cryptographic Credential IDs',
               'Instant QR Verification',
               'Bulk CSV & XLSX Issuance',
-              'LinkedIn Native Integration',
+              'LinkedIn Integration',
             ].map((item, idx) => (
               <span key={idx} className="flex items-center gap-12">
                 <span>{item}</span>
@@ -578,8 +579,8 @@ export default function Home() {
                 <Link href="/verify" className="btn-primary px-8 py-3.5 text-sm">
                   Verify Now
                 </Link>
-                <Link href="/login" className="btn-secondary px-8 py-3.5 text-sm">
-                  Admin Login
+                <Link href="/signup" className="btn-primary px-8 py-3.5 text-sm bg-green-500 hover:bg-green-600">
+                  Register Institution
                 </Link>
               </div>
             </div>

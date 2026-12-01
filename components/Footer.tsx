@@ -24,18 +24,17 @@ const Footer: React.FC = () => {
               </div>
               <div>
                 <h3 className="font-display text-base font-semibold tracking-tight text-white">
-                  DOT Certificate Platform
+                  CertiVerse
                 </h3>
                 <p className="text-xs text-white/45">
-                  Department of Technology · SPPU
+                  Certificate Management Platform
                 </p>
               </div>
             </div>
 
             <p className="text-sm text-white/55 leading-relaxed max-w-sm">
-              Secure, verifiable digital certificates engineered for the Department of Technology,
-              Savitribai Phule Pune University. Instant cryptographic verification, QR embeds, and
-              one-click LinkedIn credentials.
+              Professional certificate management platform for institutions and organizations.
+              Secure verification, instant issuance, QR codes, and seamless LinkedIn integration.
             </p>
 
             {/* Minimal Status Pill */}
@@ -96,15 +95,9 @@ const Footer: React.FC = () => {
           {/* Contact Column */}
           <div className="lg:col-span-3 space-y-4">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-white/40">
-              Contact
+              Support
             </h4>
             <div className="space-y-3 text-sm text-white/60">
-              <div className="flex items-start gap-2.5">
-                <MapPinIcon className="w-4 h-4 text-[#0099FF] mt-0.5 flex-shrink-0" />
-                <span>
-                  Department of Technology, SPPU, Pune 411007
-                </span>
-              </div>
               <div className="flex items-center gap-2.5">
                 <PhoneIcon className="w-4 h-4 text-[#0099FF] flex-shrink-0" />
                 <a href="tel:+918485833673" className="hover:text-white transition-colors">
@@ -113,15 +106,15 @@ const Footer: React.FC = () => {
               </div>
               <div className="flex items-center gap-2.5">
                 <EnvelopeIcon className="w-4 h-4 text-[#0099FF] flex-shrink-0" />
-                <a href="mailto:support@certifipro.edu" className="hover:text-white transition-colors">
-                  support@certifipro.edu
+                <a href="mailto:support@certiverse.com" className="hover:text-white transition-colors">
+                  support@certiverse.com
                 </a>
               </div>
               <div className="flex items-start gap-2.5">
                 <ClockIcon className="w-4 h-4 text-[#0099FF] mt-0.5 flex-shrink-0" />
                 <span className="text-xs leading-relaxed">
-                  Mon - Fri: 9:00 AM - 6:00 PM<br />
-                  Sat: 9:00 AM - 2:00 PM
+                  24/7 Support Available<br />
+                  Response within 24 hours
                 </span>
               </div>
             </div>
@@ -145,7 +138,7 @@ const Footer: React.FC = () => {
           </div>
 
           <p className="text-xs text-white/40">
-            © {new Date().getFullYear()} DOT Certificate Platform · Savitribai Phule Pune University
+            © {new Date().getFullYear()} CertiVerse · Professional Certificate Platform
           </p>
         </div>
       </div>

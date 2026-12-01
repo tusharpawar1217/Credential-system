@@ -1,4 +1,4 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import type { NextApiResponse } from 'next';
 import formidable from 'formidable';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
@@ -8,6 +8,7 @@ import { generateOrganizerCertificatePDF } from '@/lib/certificate-organizer';
 import { uploadToStorage } from '@/lib/storage';
 import { sendCertificateEmail } from '@/lib/email';
 import { generateCredentialId, getCertificateDate, normalizeGrade } from '@/lib/utils';
+import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
 
 // Function to clean text from invisible Unicode characters
 function cleanText(text: string): string {
@@ -31,13 +32,31 @@ export const config = {
   },
 };
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
     console.log('📦 Bulk organizer upload started...');
+    
+    const institutionId = getUserInstitutionId(req);
+    if (!institutionId) {
+      return res.status(400).json({ error: 'No institution associated with user' });
+    }
+
+    const client = await clientPromise;
+    const db = client.db('dot-certificates');
+
+    // Get institution and check status
+    const institution = await db.collection('institutions').findOne({ institutionId });
+    if (!institution) {
+      return res.status(404).json({ error: 'Institution not found' });
+    }
+
+    if (institution.status !== 'active') {
+      return res.status(403).json({ error: 'Institution is not active' });
+    }
     
     const form = formidable({});
     const [fields, files] = await form.parse(req);
@@ -55,6 +74,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     console.log(`📄 Processing file: ${fileName}`);
     console.log(`🏷️  Category: ${category}`);
+    console.log(`🏢 Institution: ${institutionId}`);
 
     let data: any[] = [];
 
@@ -80,8 +100,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: 'Unsupported file format. Please upload CSV or Excel (.xlsx, .xls) file' });
     }
 
-    const client = await clientPromise;
-    const db = client.db('dot-certificates');
+    // Check quota before processing
+    const requiredQuota = data.length;
+    const availableQuota = institution.maxCertificates - institution.certificatesIssued;
+    
+    if (requiredQuota > availableQuota) {
+      return res.status(403).json({ 
+        error: 'Insufficient certificate quota',
+        required: requiredQuota,
+        available: availableQuota,
+        issued: institution.certificatesIssued,
+        max: institution.maxCertificates
+      });
+    }
+
     const certificates = [];
     let processedCount = 0;
 
@@ -109,8 +141,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       const eventDisplayName = cleanEventName || `Organizer - ${cleanRole}`;
 
-      // Check for existing organizer certificate
+      // Check for existing organizer certificate (within institution)
       const existingCert = await db.collection('certificates').findOne({
+        institutionId,
         name: cleanName,
         eventName: eventDisplayName,
         grade: cleanRole,
@@ -146,6 +179,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       await sendCertificateEmail(cleanEmail, cleanName, eventDisplayName, storageUrl, credentialId);
 
       certificates.push({
+        institutionId,
         name: cleanName,
         email: cleanEmail,
         grade: cleanRole,
@@ -165,6 +199,29 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (certificates.length > 0) {
       console.log(`\n💾 Saving ${certificates.length} organizer certificates to database...`);
       await db.collection('certificates').insertMany(certificates);
+      
+      // Increment institution certificate count
+      await db.collection('institutions').updateOne(
+        { institutionId },
+        { $inc: { certificatesIssued: certificates.length } }
+      );
+
+      // Create batch audit log
+      await db.collection('audit_logs').insertOne({
+        userId: req.user.userId,
+        userEmail: req.user.email,
+        institutionId,
+        action: 'bulk_organizer_certificates_created',
+        resource: 'certificate',
+        resourceId: `batch_${Date.now()}`,
+        details: { 
+          count: certificates.length,
+          category,
+          fileName
+        },
+        timestamp: new Date(),
+      });
+
       console.log(`✅ All organizer certificates saved!`);
     }
 
@@ -175,3 +232,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(500).json({ error: error.message || 'Internal server error' });
   }
 }
+
+export default withAuth(handler);

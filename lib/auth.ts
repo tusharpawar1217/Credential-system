@@ -6,7 +6,8 @@ const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret';
 export interface UserPayload {
   userId: string;
   email: string;
-  role: 'admin' | 'coordinator';
+  role: 'super_admin' | 'institution_admin' | 'coordinator';
+  institutionId?: string; // null for super_admin, required for others
 }
 
 export function hashPassword(password: string): Promise<string> {
@@ -27,4 +28,25 @@ export function verifyToken(token: string): UserPayload | null {
   } catch {
     return null;
   }
+}
+
+// Role-based authorization helpers
+export function isSuperAdmin(user: UserPayload | null): boolean {
+  return user?.role === 'super_admin';
+}
+
+export function isInstitutionAdmin(user: UserPayload | null): boolean {
+  return user?.role === 'institution_admin';
+}
+
+export function canManageInstitution(user: UserPayload | null, institutionId: string): boolean {
+  if (!user) return false;
+  if (isSuperAdmin(user)) return true;
+  return user.institutionId === institutionId && isInstitutionAdmin(user);
+}
+
+export function canAccessInstitutionData(user: UserPayload | null, institutionId: string): boolean {
+  if (!user) return false;
+  if (isSuperAdmin(user)) return true;
+  return user.institutionId === institutionId;
 }

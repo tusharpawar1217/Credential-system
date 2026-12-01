@@ -1,7 +1,9 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import type { NextApiResponse } from 'next';
 import clientPromise from '@/lib/mongodb';
+import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
+import { isSuperAdmin } from '@/lib/auth';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -18,6 +20,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Build search query based on field
     const query: any = {};
+    
+    // Add institution filter
+    if (!isSuperAdmin(req.user)) {
+      const institutionId = getUserInstitutionId(req);
+      
+      if (!institutionId) {
+        return res.status(400).json({ error: 'No institution associated with user' });
+      }
+      
+      query.institutionId = institutionId;
+    }
     
     if (searchField === 'name') {
       query.name = { $regex: searchValue, $options: 'i' };
@@ -83,3 +96,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(500).json({ error: 'Failed to search for duplicates' });
   }
 }
+
+export default withAuth(handler);
