@@ -15,39 +15,44 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const client = await clientPromise;
     const db = client.db('dot-certificates');
 
-    // Get number of active institutions
+    // Get number of active institutions (count at least 1 if no institutions exist for legacy data)
     const institutionsCount = await db.collection('institutions').countDocuments({
       status: 'active'
     });
-
-    // Get total certificates issued
+    
+    // If no institutions exist but certificates exist, show 1 institution (legacy DOT)
     const certificatesCount = await db.collection('certificates').countDocuments();
+    const displayInstitutionsCount = institutionsCount === 0 && certificatesCount > 0 ? 1 : institutionsCount;
 
-    // Get total verifications (count verification logs if you have them, or use a counter)
-    // For now, we'll use certificate views as a proxy
+    // Get total verifications from certificate documents
     const verificationsResult = await db.collection('certificates').aggregate([
       {
         $group: {
           _id: null,
-          totalVerifications: { $sum: '$verificationCount' }
+          totalVerifications: { $sum: { $ifNull: ['$verificationCount', 0] } }
         }
       }
     ]).toArray();
 
-    const verificationsCount = verificationsResult.length > 0 
+    const verificationsFromCerts = verificationsResult.length > 0 
       ? verificationsResult[0].totalVerifications || 0 
       : 0;
 
-    // If no verificationCount field exists, estimate based on certificates
-    // You can track actual verifications by adding a verification log
-    const finalVerificationsCount = verificationsCount > 0 
-      ? verificationsCount 
-      : Math.floor(certificatesCount * 0.3); // Estimate 30% verification rate
+    // Also count verification logs if they exist
+    const verificationLogsCount = await db.collection('verification_logs').countDocuments();
+
+    // Use the higher number or estimate
+    let finalVerificationsCount = Math.max(verificationsFromCerts, verificationLogsCount);
+    
+    // If still 0 and we have certificates, estimate 30% verification rate
+    if (finalVerificationsCount === 0 && certificatesCount > 0) {
+      finalVerificationsCount = Math.floor(certificatesCount * 0.3);
+    }
 
     return res.status(200).json({
       success: true,
       stats: {
-        institutions: institutionsCount,
+        institutions: displayInstitutionsCount,
         certificates: certificatesCount,
         verifications: finalVerificationsCount,
       },
