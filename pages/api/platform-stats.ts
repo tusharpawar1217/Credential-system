@@ -15,14 +15,45 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const client = await clientPromise;
     const db = client.db('dot-certificates');
 
-    // Get number of active institutions (count at least 1 if no institutions exist for legacy data)
-    const institutionsCount = await db.collection('institutions').countDocuments({
+    // Count all certificates in the database
+    const certificatesCount = await db.collection('certificates').countDocuments();
+    console.log('Total certificates in database:', certificatesCount);
+
+    // Get number of active institutions in the new system
+    const newInstitutionsCount = await db.collection('institutions').countDocuments({
       status: 'active'
     });
+    console.log('New institutions count:', newInstitutionsCount);
     
-    // If no institutions exist but certificates exist, show 1 institution (legacy DOT)
-    const certificatesCount = await db.collection('certificates').countDocuments();
-    const displayInstitutionsCount = institutionsCount === 0 && certificatesCount > 0 ? 1 : institutionsCount;
+    // If no new institutions exist but certificates exist, count unique institution prefixes from credential IDs
+    let totalInstitutionsCount = newInstitutionsCount;
+    
+    if (newInstitutionsCount === 0 && certificatesCount > 0) {
+      // Extract unique institution prefixes from existing credentials (e.g., DOT-SPPU from DOT-SPPU-XXXXX)
+      const uniquePrefixes = await db.collection('certificates').aggregate([
+        {
+          $project: {
+            prefix: {
+              $arrayElemAt: [
+                { $split: ['$credentialId', '-'] },
+                0
+              ]
+            }
+          }
+        },
+        {
+          $group: {
+            _id: '$prefix'
+          }
+        },
+        {
+          $count: 'total'
+        }
+      ]).toArray();
+      
+      totalInstitutionsCount = uniquePrefixes.length > 0 ? uniquePrefixes[0].total : 1;
+      console.log('Legacy institutions detected from prefixes:', totalInstitutionsCount);
+    }
 
     // Get total verifications from certificate documents
     const verificationsResult = await db.collection('certificates').aggregate([
@@ -37,9 +68,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const verificationsFromCerts = verificationsResult.length > 0 
       ? verificationsResult[0].totalVerifications || 0 
       : 0;
+    console.log('Verifications from certificates:', verificationsFromCerts);
 
     // Also count verification logs if they exist
     const verificationLogsCount = await db.collection('verification_logs').countDocuments();
+    console.log('Verification logs count:', verificationLogsCount);
 
     // Use the higher number or estimate
     let finalVerificationsCount = Math.max(verificationsFromCerts, verificationLogsCount);
@@ -47,17 +80,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // If still 0 and we have certificates, estimate 30% verification rate
     if (finalVerificationsCount === 0 && certificatesCount > 0) {
       finalVerificationsCount = Math.floor(certificatesCount * 0.3);
+      console.log('Estimated verifications (30%):', finalVerificationsCount);
     }
 
-    return res.status(200).json({
+    const result = {
       success: true,
       stats: {
-        institutions: displayInstitutionsCount,
+        institutions: totalInstitutionsCount,
         certificates: certificatesCount,
         verifications: finalVerificationsCount,
       },
       timestamp: new Date().toISOString(),
-    });
+    };
+
+    console.log('Returning stats:', result.stats);
+    return res.status(200).json(result);
   } catch (error: any) {
     console.error('Platform stats error:', error);
     return handleApiError(error, res);

@@ -10,7 +10,12 @@ export function middleware(request: NextRequest) {
   const publicRoutes = [
     '/login',
     '/',
+    '/signup',
     '/api/auth/login',
+    '/api/institutions/register',
+    '/api/platform-stats',
+    '/api/health',
+    '/api/certificates/log-verification',
   ];
 
   // Public patterns (regex-based)
