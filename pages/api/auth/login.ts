@@ -56,6 +56,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
+    console.log('About to update last login for user:', user.email);
+
     // Update last login
     await db.collection('users').updateOne(
       { _id: user._id },
@@ -66,12 +68,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
     );
 
+    console.log('Last login updated, generating token...');
+
     const token = signToken({
       userId: user._id.toString(),
       email: user.email,
       role: user.role,
       institutionId: user.institutionId || undefined,
     });
+
+    console.log('Token generated, setting cookie...');
 
     res.setHeader(
       'Set-Cookie',
@@ -84,6 +90,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       })
     );
 
+    console.log('Cookie set, returning success response...');
+
     res.status(200).json({ 
       success: true, 
       role: user.role,
@@ -91,6 +99,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       firstName: user.firstName,
       lastName: user.lastName,
     });
+    
+    console.log('Login successful for:', user.email);
   } catch (error: any) {
     console.error('Login error:', error);
     return handleApiError(error, res);
