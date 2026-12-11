@@ -27,8 +27,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    // Check if user is active
-    if (user.status !== 'active') {
+    // Check if user is active (backward compatibility: missing status = active)
+    if (user.status && user.status !== 'active') {
       return res.status(403).json({ error: 'Account is inactive. Please contact your administrator.' });
     }
 
