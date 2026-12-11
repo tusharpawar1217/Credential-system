@@ -1,4 +1,6 @@
-# 🎓 Multi-Tenant Certificate Platform
+# CertiVerse Platform
+
+Multi-tenant certificate management platform - version 1.0.1
 
 A complete SaaS platform for institutions to generate, manage, and distribute digital certificates with custom branding and themes.
 
