@@ -9,7 +9,7 @@ import { generateCertificatePDF } from '@/lib/certificate';
 import { uploadToStorage } from '@/lib/storage';
 import { sendCertificateEmail } from '@/lib/email';
 import { generateCredentialId, getCertificateDate, normalizeGrade, generateBatchId } from '@/lib/utils';
-import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
+import { withAuth, AuthenticatedRequest, resolveInstitutionForIssuance, getQuotaRemaining } from '@/lib/api-middleware';
 
 // Function to clean text from invisible Unicode characters
 function cleanText(text: string): string {
@@ -37,14 +37,16 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
 
   try {
     console.log('📦 Bulk upload started...');
-    
-    // Get user's institution
-    const institutionId = getUserInstitutionId(req);
-    
-    if (!institutionId) {
-      return res.status(400).json({ error: 'No institution associated with user' });
+
+    const client = await clientPromise;
+    const db = client.db('dot-certificates');
+
+    const resolved = await resolveInstitutionForIssuance(db, req);
+    if (!resolved.ok) {
+      return res.status(resolved.status).json({ error: resolved.error });
     }
-    
+    const { institutionId, institution } = resolved;
+
     const form = formidable({});
     const [fields, files] = await form.parse(req);
 
@@ -59,21 +61,11 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    const client = await clientPromise;
-    const db = client.db('dot-certificates');
-
-    // Get institution details
-    const institution = await db.collection('institutions').findOne({ institutionId });
-    
-    if (!institution) {
-      return res.status(404).json({ error: 'Institution not found' });
-    }
-
     const fileName = file.originalFilename || '';
     const fileExtension = fileName.split('.').pop()?.toLowerCase();
 
     console.log(`📄 Processing file: ${fileName}`);
-    console.log(`🏢 Institution: ${institution.name}`);
+    console.log(`🏢 Institution: ${institution?.name || 'Legacy SPPU DOT'}`);
     console.log(`🎯 Event: ${eventName}`);
 
     let data: any[] = [];
@@ -99,35 +91,33 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
       });
     }
 
-    // Check quota
-    const requiredQuota = institution.certificatesUsed + data.length;
-    if (requiredQuota > institution.certificateQuota) {
-      return res.status(429).json({ 
-        error: `Certificate quota exceeded. Needed: ${data.length}, Available: ${institution.certificateQuota - institution.certificatesUsed}` 
+    // Check quota if institution exists
+    const remaining = getQuotaRemaining(institution);
+    if (remaining !== null && data.length > remaining) {
+      return res.status(429).json({
+        error: `Certificate quota exceeded. Needed: ${data.length}, Available: ${remaining}`,
       });
     }
 
     // Get theme
     let theme;
-    
+
     if (themeId) {
       theme = await db.collection('certificate_themes').findOne({ themeId });
-      
-      // Verify access
-      if (theme && theme.institutionId !== institutionId && !theme.isPublic) {
+
+      if (theme && institutionId && theme.institutionId !== institutionId && !theme.isPublic) {
         return res.status(403).json({ error: 'You do not have access to this theme' });
       }
     }
-    
-    if (!theme) {
-      // Get default theme
+
+    if (!theme && institutionId) {
       theme = await db.collection('certificate_themes').findOne({
         institutionId,
         isDefault: true,
       });
     }
-    
-    if (!theme) {
+
+    if (!theme && institutionId) {
       theme = await db.collection('certificate_themes').findOne({ institutionId });
     }
 
@@ -182,14 +172,17 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
 
       try {
         // Check for duplicate
-        const existingCert = await db.collection('certificates').findOne({
+        const duplicateQuery: Record<string, any> = {
           name: cleanName,
           eventName: cleanEventName,
           grade: cleanGrade,
           certificateType,
           category,
-          institutionId,
-        });
+        };
+        if (institutionId) {
+          duplicateQuery.institutionId = institutionId;
+        }
+        const existingCert = await db.collection('certificates').findOne(duplicateQuery);
 
         if (existingCert) {
           console.log(`⚠️  Skipping duplicate: ${cleanName}`);
@@ -209,7 +202,7 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
         
         let pdfBuffer: Buffer;
         
-        if (theme) {
+        if (theme && institution) {
           pdfBuffer = await generateThemedCertificatePDF(
             {
               name: cleanName,
@@ -261,7 +254,7 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
           credentialId,
           certificateUrl: storageUrl,
           issueDate,
-          institutionId,
+          ...(institutionId ? { institutionId } : {}),
           themeId: theme?.themeId || null,
           batchId,
           createdAt: new Date(),
@@ -288,13 +281,15 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
       console.log(`✅ All certificates saved!`);
       
       // Update institution certificate count
-      await db.collection('institutions').updateOne(
-        { institutionId },
-        { 
-          $inc: { certificatesUsed: certificates.length },
-          $set: { updatedAt: new Date() }
-        }
-      );
+      if (institutionId) {
+        await db.collection('institutions').updateOne(
+          { institutionId },
+          { 
+            $inc: { certificatesUsed: certificates.length, certificatesIssued: certificates.length },
+            $set: { updatedAt: new Date() }
+          }
+        );
+      }
     }
 
     // Update batch status

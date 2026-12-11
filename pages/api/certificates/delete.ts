@@ -1,8 +1,8 @@
 import type { NextApiResponse } from 'next';
 import clientPromise from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
-import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
-import { isSuperAdmin, isInstitutionAdmin } from '@/lib/auth';
+import { withAuth, AuthenticatedRequest, canAccessCertificate } from '@/lib/api-middleware';
+import { isSuperAdmin, isInstitutionAdmin, isLegacyAdmin } from '@/lib/auth';
 
 async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
   if (req.method !== 'DELETE') {
@@ -16,8 +16,8 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
       return res.status(400).json({ error: 'Missing certificate ID' });
     }
 
-    // Only super admin and institution admin can delete certificates
-    if (!isSuperAdmin(req.user) && !isInstitutionAdmin(req.user)) {
+    // Only super admin, institution admin, or legacy admin can delete certificates
+    if (!isSuperAdmin(req.user) && !isInstitutionAdmin(req.user) && !isLegacyAdmin(req.user)) {
       return res.status(403).json({ 
         error: 'Forbidden: Only administrators can delete certificates' 
       });
@@ -36,14 +36,10 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     }
 
     // Check institution access
-    if (!isSuperAdmin(req.user)) {
-      const institutionId = getUserInstitutionId(req);
-      
-      if (certificate.institutionId !== institutionId) {
-        return res.status(403).json({ 
-          error: 'Forbidden: You do not have access to this certificate' 
-        });
-      }
+    if (!canAccessCertificate(req.user, certificate.institutionId)) {
+      return res.status(403).json({ 
+        error: 'Forbidden: You do not have access to this certificate' 
+      });
     }
 
     // Delete the certificate

@@ -4,7 +4,7 @@ import { generateOrganizerCertificatePDF } from '@/lib/certificate-organizer';
 import { uploadToStorage } from '@/lib/storage';
 import { sendCertificateEmail } from '@/lib/email';
 import { generateCredentialId, getCertificateDate } from '@/lib/utils';
-import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
+import { withAuth, AuthenticatedRequest, resolveInstitutionForIssuance, getQuotaRemaining } from '@/lib/api-middleware';
 
 // Function to clean text from invisible Unicode characters
 function cleanText(text: string): string {
@@ -31,30 +31,19 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    const institutionId = getUserInstitutionId(req);
-    if (!institutionId) {
-      return res.status(400).json({ error: 'No institution associated with user' });
-    }
-
     const client = await clientPromise;
     const db = client.db('dot-certificates');
 
-    // Get institution and check quota
-    const institution = await db.collection('institutions').findOne({ institutionId });
-    if (!institution) {
-      return res.status(404).json({ error: 'Institution not found' });
+    const resolved = await resolveInstitutionForIssuance(db, req);
+    if (!resolved.ok) {
+      return res.status(resolved.status).json({ error: resolved.error });
     }
+    const { institutionId, institution } = resolved;
 
-    if (institution.status !== 'active') {
-      return res.status(403).json({ error: 'Institution is not active' });
-    }
-
-    // Check quota
-    if (institution.certificatesIssued >= institution.maxCertificates) {
-      return res.status(403).json({ 
+    const remaining = getQuotaRemaining(institution);
+    if (remaining !== null && remaining <= 0) {
+      return res.status(403).json({
         error: 'Certificate quota exceeded',
-        issued: institution.certificatesIssued,
-        max: institution.maxCertificates
       });
     }
 
@@ -67,14 +56,17 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     const eventDisplayName = cleanEventName || `Organizer - ${cleanRole}`;
 
     // Check for existing organizer certificate (within institution)
-    const existingCert = await db.collection('certificates').findOne({
-      institutionId,
+    const duplicateQuery: Record<string, any> = {
       name: cleanName,
       eventName: eventDisplayName,
       grade: cleanRole,
       category,
-      isOrganizer: true
-    });
+      isOrganizer: true,
+    };
+    if (institutionId) {
+      duplicateQuery.institutionId = institutionId;
+    }
+    const existingCert = await db.collection('certificates').findOne(duplicateQuery);
 
     if (existingCert) {
       return res.status(409).json({ 
@@ -103,9 +95,9 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
 
     await sendCertificateEmail(cleanEmail, cleanName, eventDisplayName, storageUrl, credentialId);
 
-    // Insert certificate with institutionId
+    // Insert certificate with optional institutionId
     await db.collection('certificates').insertOne({
-      institutionId,
+      ...(institutionId ? { institutionId } : {}),
       name: cleanName,
       email: cleanEmail,
       grade: cleanRole,
@@ -120,10 +112,12 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     });
 
     // Increment institution certificate count
-    await db.collection('institutions').updateOne(
-      { institutionId },
-      { $inc: { certificatesIssued: 1 } }
-    );
+    if (institutionId) {
+      await db.collection('institutions').updateOne(
+        { institutionId },
+        { $inc: { certificatesIssued: 1, certificatesUsed: 1 } }
+      );
+    }
 
     // Create audit log
     await db.collection('audit_logs').insertOne({

@@ -2,8 +2,7 @@ import type { NextApiResponse } from 'next';
 import clientPromise from '@/lib/mongodb';
 import { sendCertificateEmail } from '@/lib/email';
 import { ObjectId } from 'mongodb';
-import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
-import { isSuperAdmin } from '@/lib/auth';
+import { withAuth, AuthenticatedRequest, canAccessCertificate } from '@/lib/api-middleware';
 
 async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -30,14 +29,10 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     }
 
     // Check institution access
-    if (!isSuperAdmin(req.user)) {
-      const institutionId = getUserInstitutionId(req);
-      
-      if (certificate.institutionId !== institutionId) {
-        return res.status(403).json({ 
-          error: 'Forbidden: You do not have access to this certificate' 
-        });
-      }
+    if (!canAccessCertificate(req.user, certificate.institutionId)) {
+      return res.status(403).json({ 
+        error: 'Forbidden: You do not have access to this certificate' 
+      });
     }
 
     // Send email to new address

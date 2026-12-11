@@ -5,7 +5,7 @@ import { generateCertificatePDF } from '@/lib/certificate';
 import { uploadToStorage } from '@/lib/storage';
 import { sendCertificateEmail } from '@/lib/email';
 import { generateCredentialId, getCertificateDate, normalizeGrade } from '@/lib/utils';
-import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
+import { withAuth, AuthenticatedRequest, resolveInstitutionForIssuance, getQuotaRemaining } from '@/lib/api-middleware';
 
 // Function to clean text from invisible Unicode characters
 function cleanText(text: string): string {
@@ -32,12 +32,15 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    // Get user's institution
-    const institutionId = getUserInstitutionId(req);
-    
-    if (!institutionId) {
-      return res.status(400).json({ error: 'No institution associated with user' });
+    const client = await clientPromise;
+    const db = client.db('dot-certificates');
+
+    // Resolve user's institution (allows legacy admin fallback)
+    const resolved = await resolveInstitutionForIssuance(db, req);
+    if (!resolved.ok) {
+      return res.status(resolved.status).json({ error: resolved.error });
     }
+    const { institutionId, institution } = resolved;
 
     // Clean all text fields
     const cleanName = cleanText(name);
@@ -48,52 +51,40 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     const credentialId = generateCredentialId();
     const issueDate = getCertificateDate();
 
-    const client = await clientPromise;
-    const db = client.db('dot-certificates');
-
-    // Get institution details
-    const institution = await db.collection('institutions').findOne({ institutionId });
-    
-    if (!institution) {
-      return res.status(404).json({ error: 'Institution not found' });
-    }
-
-    // Check certificate quota
-    if (institution.certificatesUsed >= institution.certificateQuota) {
-      return res.status(429).json({ 
-        error: 'Certificate quota exceeded. Please contact your administrator.' 
+    // Check certificate quota if institution exists
+    const remaining = getQuotaRemaining(institution);
+    if (remaining !== null && remaining <= 0) {
+      return res.status(429).json({
+        error: 'Certificate quota exceeded. Please contact your administrator.',
       });
     }
 
     // Get theme (use specified theme, default theme, or first available)
     let theme;
-    
+
     if (themeId) {
       theme = await db.collection('certificate_themes').findOne({ themeId });
-      
-      // Verify user can access this theme
-      if (theme && theme.institutionId !== institutionId && !theme.isPublic) {
+
+      if (theme && institutionId && theme.institutionId !== institutionId && !theme.isPublic) {
         return res.status(403).json({ error: 'You do not have access to this theme' });
       }
     }
-    
-    if (!theme) {
-      // Try to get default theme for institution
+
+    if (!theme && institutionId) {
       theme = await db.collection('certificate_themes').findOne({
         institutionId,
         isDefault: true,
       });
     }
-    
-    if (!theme) {
-      // Get any theme for this institution
+
+    if (!theme && institutionId) {
       theme = await db.collection('certificate_themes').findOne({ institutionId });
     }
 
     // Generate certificate PDF
     let pdfBuffer: Buffer;
-    
-    if (theme) {
+
+    if (theme && institution) {
       // Use new themed generation
       pdfBuffer = await generateThemedCertificatePDF(
         {
@@ -138,14 +129,17 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     await sendCertificateEmail(cleanEmail, cleanName, cleanEventName, storageUrl, credentialId);
 
     // Check for existing certificate
-    const existingCert = await db.collection('certificates').findOne({
+    const duplicateQuery: Record<string, any> = {
       name: cleanName,
       eventName: cleanEventName,
       grade: cleanGrade,
       certificateType,
       category,
-      institutionId,
-    });
+    };
+    if (institutionId) {
+      duplicateQuery.institutionId = institutionId;
+    }
+    const existingCert = await db.collection('certificates').findOne(duplicateQuery);
 
     if (existingCert) {
       return res.status(409).json({ 
@@ -166,20 +160,22 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
       credentialId,
       certificateUrl: storageUrl,
       issueDate,
-      institutionId,
+      ...(institutionId ? { institutionId } : {}),
       themeId: theme?.themeId || null,
       createdAt: new Date(),
       createdBy: req.user.userId,
     });
 
-    // Increment institution's certificate count
-    await db.collection('institutions').updateOne(
-      { institutionId },
-      { 
-        $inc: { certificatesUsed: 1 },
-        $set: { updatedAt: new Date() }
-      }
-    );
+    // Increment institution's certificate count if institution exists
+    if (institutionId) {
+      await db.collection('institutions').updateOne(
+        { institutionId },
+        { 
+          $inc: { certificatesUsed: 1, certificatesIssued: 1 },
+          $set: { updatedAt: new Date() }
+        }
+      );
+    }
 
     // Create audit log
     await db.collection('audit_logs').insertOne({

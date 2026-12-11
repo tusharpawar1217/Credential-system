@@ -1,6 +1,6 @@
 import type { NextApiResponse } from 'next';
 import clientPromise from '@/lib/mongodb';
-import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
+import { withAuth, AuthenticatedRequest, applyInstitutionScope } from '@/lib/api-middleware';
 import { isSuperAdmin } from '@/lib/auth';
 
 async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
@@ -14,21 +14,11 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     const client = await clientPromise;
     const db = client.db('dot-certificates');
     
-    // Build filter query with institution isolation
+    // Build filter query with institution isolation (including legacy admin fallback)
     const filter: any = {};
-    
-    // Super admin can see all, others only their institution
-    if (!isSuperAdmin(req.user)) {
-      const institutionId = getUserInstitutionId(req);
-      
-      if (!institutionId) {
-        return res.status(400).json({ error: 'No institution associated with user' });
-      }
-      
-      filter.institutionId = institutionId;
-    } else if (req.query.institutionId) {
-      // Super admin can filter by specific institution
-      filter.institutionId = req.query.institutionId;
+    const scope = applyInstitutionScope(filter, req, req.query.institutionId as string | undefined);
+    if (!scope.ok) {
+      return res.status(scope.status).json({ error: scope.error });
     }
     
     // Filter by certificate type (participants vs organizers)

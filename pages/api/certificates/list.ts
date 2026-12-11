@@ -1,7 +1,6 @@
 import type { NextApiResponse } from 'next';
 import clientPromise from '@/lib/mongodb';
-import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
-import { isSuperAdmin } from '@/lib/auth';
+import { withAuth, AuthenticatedRequest, applyInstitutionScope } from '@/lib/api-middleware';
 
 async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {
@@ -14,21 +13,11 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     const client = await clientPromise;
     const db = client.db('dot-certificates');
     
-    // Build query with institution filter
+    // Build query with institution filter (including legacy admin fallback)
     const query: any = {};
-    
-    // Super admin can see all, others only their institution
-    if (!isSuperAdmin(req.user)) {
-      const institutionId = getUserInstitutionId(req);
-      
-      if (!institutionId) {
-        return res.status(400).json({ error: 'No institution associated with user' });
-      }
-      
-      query.institutionId = institutionId;
-    } else if (req.query.institutionId) {
-      // Super admin can filter by specific institution
-      query.institutionId = req.query.institutionId;
+    const scope = applyInstitutionScope(query, req, req.query.institutionId as string | undefined);
+    if (!scope.ok) {
+      return res.status(scope.status).json({ error: scope.error });
     }
     
     // Add search filter

@@ -1,7 +1,6 @@
 import type { NextApiResponse } from 'next';
 import clientPromise from '@/lib/mongodb';
-import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
-import { isSuperAdmin } from '@/lib/auth';
+import { withAuth, AuthenticatedRequest, applyInstitutionScope } from '@/lib/api-middleware';
 
 // This endpoint only returns metadata + URLs — no PDF fetching server-side.
 // The client builds the ZIP using jszip in the browser to avoid server timeouts.
@@ -17,16 +16,9 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     const db = client.db('dot-certificates');
 
     let query: any = {};
-    
-    // Add institution filter
-    if (!isSuperAdmin(req.user)) {
-      const institutionId = getUserInstitutionId(req);
-      
-      if (!institutionId) {
-        return res.status(400).json({ error: 'No institution associated with user' });
-      }
-      
-      query.institutionId = institutionId;
+    const scope = applyInstitutionScope(query, req);
+    if (!scope.ok) {
+      return res.status(scope.status).json({ error: scope.error });
     }
     
     if (downloadType === 'event' && eventName) {

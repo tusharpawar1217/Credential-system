@@ -1,7 +1,6 @@
 import type { NextApiResponse } from 'next';
 import clientPromise from '@/lib/mongodb';
-import { withAuth, AuthenticatedRequest, getUserInstitutionId } from '@/lib/api-middleware';
-import { isSuperAdmin } from '@/lib/auth';
+import { withAuth, AuthenticatedRequest, applyInstitutionScope } from '@/lib/api-middleware';
 
 async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -20,16 +19,9 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
 
     // Build search query based on field
     const query: any = {};
-    
-    // Add institution filter
-    if (!isSuperAdmin(req.user)) {
-      const institutionId = getUserInstitutionId(req);
-      
-      if (!institutionId) {
-        return res.status(400).json({ error: 'No institution associated with user' });
-      }
-      
-      query.institutionId = institutionId;
+    const scope = applyInstitutionScope(query, req);
+    if (!scope.ok) {
+      return res.status(scope.status).json({ error: scope.error });
     }
     
     if (searchField === 'name') {

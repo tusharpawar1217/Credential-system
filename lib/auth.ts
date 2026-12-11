@@ -6,8 +6,8 @@ const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret';
 export interface UserPayload {
   userId: string;
   email: string;
-  role: 'super_admin' | 'institution_admin' | 'coordinator';
-  institutionId?: string; // null for super_admin, required for others
+  role: 'super_admin' | 'institution_admin' | 'coordinator' | 'admin';
+  institutionId?: string; // null for super_admin / legacy admin, required for multi-tenant roles
 }
 
 export function hashPassword(password: string): Promise<string> {
@@ -42,6 +42,10 @@ export function isInstitutionAdmin(user: UserPayload | null): boolean {
   return user?.role === 'institution_admin';
 }
 
+export function isLegacyAdmin(user: UserPayload | null): boolean {
+  return user?.role === 'admin' && !user?.institutionId;
+}
+
 export function canManageInstitution(user: UserPayload | null, institutionId: string): boolean {
   if (!user) return false;
   if (isSuperAdmin(user)) return true;
@@ -51,5 +55,6 @@ export function canManageInstitution(user: UserPayload | null, institutionId: st
 export function canAccessInstitutionData(user: UserPayload | null, institutionId: string): boolean {
   if (!user) return false;
   if (isSuperAdmin(user)) return true;
+  if (isLegacyAdmin(user)) return !institutionId || institutionId === 'inst_sppu_default';
   return user.institutionId === institutionId;
 }
