@@ -26,7 +26,7 @@ export default function Login() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || 'Login failed');
+        throw new Error(data.error || data.message || 'Login failed');
       }
 
       // Store user role and info in localStorage
@@ -35,6 +35,9 @@ export default function Login() {
       }
       if (data.institutionId) {
         localStorage.setItem('institutionId', data.institutionId);
+      }
+      if (data.institutionName) {
+        localStorage.setItem('institutionName', data.institutionName);
       }
       if (data.firstName && data.lastName) {
         localStorage.setItem('userName', `${data.firstName} ${data.lastName}`);
