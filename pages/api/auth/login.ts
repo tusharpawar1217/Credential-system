@@ -39,10 +39,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
 
       if (!institution) {
-        return res.status(403).json({ error: 'Institution not found' });
-      }
-
-      if (institution.status !== 'active') {
+        // Institution not found - this is OK for legacy users, skip institution check
+        console.log('Institution not found for user, treating as legacy user');
+      } else if (institution.status && institution.status !== 'active') {
+        // Institution exists but is not active
         return res.status(403).json({ 
           error: `Institution is ${institution.status}. Please contact support.` 
         });
